@@ -1,56 +1,46 @@
-import {BackToTop} from "@/components/back-to-top";
+import type {Metadata} from "next";
+import {Band} from "@/components/band";
+import {Header} from "@/components/header";
 import {JsonLd} from "@/components/json-ld";
-import {Built} from "@/components/sections/built";
-import {Contact} from "@/components/sections/contact";
-import {Experience} from "@/components/sections/experience";
-import {Faq} from "@/components/sections/faq";
-import {Hero} from "@/components/sections/hero";
-import {HowIWork} from "@/components/sections/how-i-work";
-import {Now} from "@/components/sections/now";
-import {Toolbox} from "@/components/sections/toolbox";
-import {Work} from "@/components/sections/work";
-import {SiteFooter} from "@/components/site-footer";
-import {SiteHeader} from "@/components/site-header";
-import {
-    builtSchema,
-    faqSchema,
-    jsonLdGraph,
-    organizationSchema,
-    worksSchema,
-} from "@/lib/seo";
+import {PageFade} from "@/components/page-fade";
+import {SayHi} from "@/components/say-hi";
+import {Wall} from "@/components/wall";
+import {PROJECTS} from "@/data/projects";
+import {EARLIER} from "@/data/site";
+import {homeSchema} from "@/lib/schema";
 
-/**
- * The page reads in the order of the GitHub profile README: who I am, what I
- * am building right now, what I have built, what I build it with, how I work,
- * and how to reach me. The title and description come from the root layout.
- */
+export const metadata: Metadata = {alternates: {canonical: "/"}};
+
 export default function Home() {
     return (
-        <>
-            <SiteHeader />
-
-            {/* `clip`, not `hidden`: hidden would make <main> a scroll
-                container of its own — one that never scrolls — and every
-                scroll-driven animation inside would measure against it
-                instead of the window, and sit still. */}
-            <main id="content" className="w-full overflow-x-clip">
-                <Hero />
-                <Now />
-                <Work />
-                <Built />
-                <Toolbox />
-                <Experience />
-                <HowIWork />
-                <Faq />
-                <Contact />
+        <PageFade>
+            <JsonLd data={homeSchema} />
+            <Header home />
+            <main>
+                <Wall />
+                <section aria-label="Projects">
+                    {PROJECTS.map((p) => (
+                        <Band key={p.slug} project={p} />
+                    ))}
+                </section>
+                <section className="gutter pt-24 md:pt-36">
+                    <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Before those</h2>
+                    <ul className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-3">
+                        {EARLIER.map((e) => (
+                            <li key={e.name} className="leading-snug">
+                                <h3 className="text-xl font-bold">{e.name}</h3>
+                                <p className="text-soft">{e.line}</p>
+                                {e.source && (
+                                    <a className="link mt-1 inline-block font-semibold" href={e.source}>
+                                        Source<span className="sr-only"> of {e.name}</span>
+                                    </a>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             </main>
-
-            <SiteFooter />
-            <BackToTop />
-
-            <JsonLd
-                data={jsonLdGraph(organizationSchema(), worksSchema(), builtSchema(), faqSchema())}
-            />
-        </>
+            <SayHi />
+        </PageFade>
     );
 }

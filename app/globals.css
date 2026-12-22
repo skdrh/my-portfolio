@@ -1,481 +1,223 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   salman khan — design system
-
-   The organising idea is a set of drawings.
-
-   The page opens on one — the portrait, framed as FIG. 01, with a protractor
-   dial set out around it and faint rings carrying outward across the hero —
-   and every case study further down gets its own: the system drawn the way an
-   architect would sketch it on a whiteboard. A page about building systems
-   should show the systems.
-
-   Everything between the drawings stays quiet so they can be loud. Words are
-   set in sentence case at sizes a person can read without leaning in; mono is
-   kept for things that genuinely behave like data — figure numbers, years,
-   stack names, the labels inside a drawing. There is no grid behind the page:
-   the drawings carry the structure, and a ruled background competing with
-   them only made the sheet look busy.
-
-   One accent, and it has a job:
-
-     signal  #4d9bff   azure — what is live, load-bearing, mine
-
-   On light it rarely carries text; it lives in rules, ticks and drawn lines
-   while the words stay ink, and `--signal-ink` is the darkened cousin used on
-   the occasions colour must be read. Hairlines are blue-tinted rather than
-   neutral grey, which is what keeps the whole surface reading as one sheet.
-
-   Geometry is hard: zero radius. The only curves on the page are the ones in
-   the drawings, which is where the eye should go.
-   ──────────────────────────────────────────────────────────────────────────── */
-
-:root {
-  /* Cool drafting paper — a hint of blue keeps it from going yellow next to
-     the azure, which a warm white does. */
-  --background: #f7f8fb;
-  --foreground: #0a0f1a;
-
-  --surface: #ffffff;
-
-  --muted: #eef1f7;
-  --muted-foreground: #4f5a6e;
-  /* Solved for 4.5:1 on both --background and --surface. */
-  --faint: #697283;
-
-  --border: #dde3ee;
-  --border-strong: #c3ccdd;
-  --input: #ccd4e2;
-  --ring: #2772cc;
-
-  /* Signal — live, load-bearing, mine */
-  --signal: #2f80e8;
-  --signal-ink: #2772cc;
-  --signal-soft: #eaf2fd;
-  --signal-line: #b6d3f6;
-  /* Filled controls need their own pair. The azure that reads well as a rule
-     is too light to carry white text: white on #2f80e8 is 3.9:1, under AA.
-     These two are solved together — 4.5:1 in light, 6.8:1 in dark. */
-  --signal-solid: #2b76d5;
-  --signal-on-solid: #ffffff;
-
-  --destructive: #b3352b;
-  --destructive-soft: #fdeceb;
-}
-
-.dark {
-  /* Not black — a deep navy. The whole conceit is a blueprint. */
-  --background: #070b14;
-  --foreground: #e9edf6;
-
-  --surface: #0d1424;
-
-  --muted: #101a2c;
-  --muted-foreground: #909db8;
-  --faint: #737f96;
-
-  --border: rgb(120 165 255 / 14%);
-  --border-strong: rgb(120 165 255 / 26%);
-  --input: rgb(120 165 255 / 22%);
-  --ring: #4d9bff;
-
-  --signal: #4d9bff;
-  --signal-ink: #8cc0ff;
-  --signal-soft: rgb(77 155 255 / 12%);
-  --signal-line: rgb(77 155 255 / 32%);
-  /* Inverted in dark: the azure stays bright and the label goes near-black,
-     because white on a bright azure is 2.8:1 — worse than the light theme. */
-  --signal-solid: #4d9bff;
-  --signal-on-solid: #06101f;
-
-  --destructive: #e2685c;
-  --destructive-soft: rgb(226 104 92 / 12%);
-}
+/*
+ * A wall, a sign, and four colours.
+ *
+ * Day: a pale painted wall, a red plastic sign. Night ([data-lights="off"]):
+ * the wall goes dark blue and the sign lights up from inside. Every project
+ * owns one colour, used for its band on the home page and its whole page.
+ */
+@custom-variant night (&:where([data-lights="off"], [data-lights="off"] *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-faint: var(--faint);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-signal: var(--signal);
-  --color-signal-ink: var(--signal-ink);
-  --color-signal-soft: var(--signal-soft);
-  --color-signal-line: var(--signal-line);
-  --color-signal-solid: var(--signal-solid);
-  --color-signal-on-solid: var(--signal-on-solid);
-  --color-destructive: var(--destructive);
-  --color-destructive-soft: var(--destructive-soft);
-
-  --font-display: var(--font-space-grotesk);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-plex-mono);
-
-  /* A drawing has no rounded corners. */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+    --font-sans: var(--font-gabarito), system-ui, sans-serif;
+    --color-wall: var(--wall);
+    --color-ink: var(--ink);
+    --color-soft: var(--soft);
+    --color-paper: var(--paper);
+    --color-sign: var(--sign);
+    --color-ground: var(--ground);
+    --breakpoint-md: 45rem;
 }
 
-@layer base {
-  * {
-    border-color: var(--border);
-  }
+:root {
+    color-scheme: light;
+    --wall: #e3e9ed;
+    --ink: #101c26;
+    --soft: #465663;
+    --paper: #ffffff;
+    --sign: #fa3e2c;
+    --sign-side: #a11b10;
+    --ground: var(--wall);
+    --gutter: clamp(1.25rem, 4vw, 4rem);
+}
 
-  html {
-    scroll-behavior: smooth;
-  }
+[data-lights="off"] {
+    color-scheme: dark;
+    --wall: #161d38;
+    --ink: #eef1ff;
+    --soft: #b0b9dc;
+    --paper: #222b4d;
+    --sign: #ffe6dc;
+    --sign-side: #b3281b;
+}
 
-  body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-    font-feature-settings: "cv05", "ss01";
+.p-bizstock { --ground: #ffbe3d; --soft: #4d3a10; }
+.p-craftflow { --ground: #f9a9b9; --soft: #59303b; }
+.p-al-nada { --ground: #86cdf7; --soft: #1f4257; }
+.p-quickbeam { --ground: #fff04a; --soft: #4b4710; }
+
+[data-lights="off"] .p-bizstock { --ground: #6b4300; --soft: #f1d6a4; --paper: #452b00; }
+[data-lights="off"] .p-craftflow { --ground: #6a2539; --soft: #f3c6d0; --paper: #451624; }
+[data-lights="off"] .p-al-nada { --ground: #0d4a70; --soft: #b9def4; --paper: #08324d; }
+[data-lights="off"] .p-quickbeam { --ground: #565000; --soft: #ece7a0; --paper: #373300; }
+
+html {
+    background: var(--wall);
+    transition: background-color 0.35s;
+}
+
+body {
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-  }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display), var(--font-sans), sans-serif;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-
-  /* Every number on this page is meant to be compared with the one below it. */
-  .tabular, th, td, time {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Same pairing problem as the filled buttons — a hardcoded white here is
-     2.8:1 on the dark theme's brighter azure. */
-  ::selection {
-    background: var(--signal-solid);
-    color: var(--signal-on-solid);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
 }
 
-@layer components {
-  /* ── Kicker ───────────────────────────────────────────────────────────────
-     The single line above the hero heading: what I do, in plain words, led
-     by a short signal rule. Sentence case on purpose — the bracketed,
-     tracked-out capitals it replaces read like a form field, not a person. */
-  .callout {
+.gutter { padding-inline: var(--gutter); }
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+::selection { background: var(--ink); color: var(--ground); }
+
+/* Text link: a thick rule that fills in behind the words. */
+.link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+    padding-bottom: 1px;
+    transition: background-size 0.2s;
+}
+.link:hover { background-size: 100% 4px; }
+
+.btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    font-family: var(--font-display), var(--font-sans), sans-serif;
-    font-size: 14.5px;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    color: var(--muted-foreground);
-  }
-
-  .callout::before {
-    content: "";
-    flex: none;
-    width: 22px;
-    height: 2px;
-    background: var(--signal);
-  }
-
-  /* ── Wordmark underscore ──────────────────────────────────────────────────
-     The handle's own "_" stays in the text — it is what gets read out and
-     copied — but is painted as a signal-blue underline instead of the
-     typeface's hairline glyph: heavier, and sat exactly on the font's
-     underline position rather than eyeballed with a positioned bar. On hover
-     or keyboard focus it blinks like a terminal caret. */
-  .wordmark-caret {
-    color: transparent;
-    text-decoration-line: underline;
-    text-decoration-color: var(--signal);
-    text-decoration-thickness: 0.17em;
-    text-underline-offset: 0.12em;
-    text-decoration-skip-ink: none;
-  }
-
-  .group:hover .wordmark-caret,
-  .group:focus-visible .wordmark-caret {
-    animation: sk-caret 1.05s steps(1) infinite;
-  }
-
-  /* A figure reference — FIG. 01, FIG. 02. The one place numbering earns its
-     keep: the drawings really are a numbered set. */
-  .ref {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--faint);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ── Field label ──────────────────────────────────────────────────────────
-     A small sentence-case label: form fields, card kinds, the footer index.
-     Set in the reading face so it reads as a word, not a code. */
-  .field {
-    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--muted-foreground);
-  }
-
-  /* Technology tag. Border-only, square, no fill. */
-  .tag {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 11.5px;
-    line-height: 1;
-    letter-spacing: 0.01em;
-    color: var(--muted-foreground);
-    border: 1px solid var(--border);
-    padding: 6px 8px;
-    white-space: nowrap;
-    transition: border-color 160ms ease, color 160ms ease;
-  }
-
-  .group:hover .tag {
-    border-color: var(--border-strong);
-    color: var(--foreground);
-  }
-
-  /* ── Buttons ──────────────────────────────────────────────────────────────
-     Two kinds, both sentence case in the display face. The filled one gets a
-     soft pool of its own colour underneath in dark, the way a lit key does. */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 0.5rem;
-    height: 46px;
-    padding-inline: 1.375rem;
-    font-family: var(--font-display), var(--font-sans), sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
-  }
+    min-height: 2.75rem;
+    padding: 0.4rem 1.15rem;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--ground);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+.btn:active { transform: scale(0.95); }
+.btn-quiet {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--ink);
+}
 
-  .btn-primary {
-    background: var(--signal-solid);
-    color: var(--signal-on-solid);
-  }
+.lights-on-label { display: none; }
+[data-lights="off"] .lights-on-label { display: inline; }
+[data-lights="off"] .lights-off-label { display: none; }
 
-  .btn-primary:hover {
-    opacity: 0.9;
-  }
+/* Screenshots ship in both themes; only the visible one is downloaded. */
+.shot-night { display: none; }
+[data-lights="off"] .shot-night { display: block; }
+[data-lights="off"] .shot-day { display: none; }
 
-  .dark .btn-primary {
-    box-shadow: 0 10px 34px -12px rgb(77 155 255 / 0.65);
-  }
+/* ── The wall ─────────────────────────────────────────────────────────── */
 
-  .btn-secondary {
-    border: 1px solid var(--border-strong);
-    color: var(--foreground);
-  }
-
-  .btn-secondary:hover {
-    background: var(--muted);
-  }
-
-  /* ── Registration ticks ───────────────────────────────────────────────────
-     Corner brackets on the diagonal, the way a plate is registered on a
-     drawing. Two pseudo-elements rather than four, which is enough to read as
-     a frame without boxing the content in. */
-  .ticked {
+.wall {
     position: relative;
-  }
+    display: flex;
+    flex-direction: column;
+    min-height: max(100svh, 40rem);
+    overflow: hidden;
+}
 
-  .ticked::before,
-  .ticked::after {
-    content: "";
-    position: absolute;
-    width: 9px;
-    height: 9px;
+.sign {
+    position: relative;
+    z-index: 10;
+    width: min(100%, 46svh);
+    aspect-ratio: 1673 / 1690;
     pointer-events: none;
-  }
-
-  .ticked::before {
-    top: -1px;
-    left: -1px;
-    border-top: 2px solid var(--signal);
-    border-left: 2px solid var(--signal);
-  }
-
-  .ticked::after {
-    right: -1px;
-    bottom: -1px;
-    border-right: 2px solid var(--signal);
-    border-bottom: 2px solid var(--signal);
-  }
-
-  /* The hero's moving parts. Everything here animates `transform` and
-     nothing else, on its own compositor layer, so the motion costs no layout
-     and no repaint — the GPU turns a finished bitmap. No JavaScript, no
-     canvas, no image requests, and the reduced-motion rule at the bottom of
-     this file stops all of it. */
-  .hero-glow {
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--signal) 20%, transparent), transparent);
-    will-change: transform;
-    animation: sk-drift 20s ease-in-out infinite alternate;
-  }
-
-  .dark .hero-glow {
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--signal) 26%, transparent), transparent);
-  }
-
-  /* A slow sweep of light across the drawing, like a scanner head. The
-     conic wedge fades in over 70° and is masked to a disc, so it has no
-     edges of its own. */
-  .hero-sweep {
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in oklab, var(--signal) 16%, transparent) 360deg);
-    mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
-    will-change: transform;
-    animation: sk-spin 18s linear infinite;
-  }
-
-  .hero-dial {
-    will-change: transform;
-    animation: sk-spin 160s linear infinite;
-  }
-
-  /* ── Drawings ─────────────────────────────────────────────────────────────
-     A connection that is live in a diagram is dashed in the signal colour,
-     and its dashes travel along the line in the direction the data goes —
-     driven by the page's scroll rather than a clock (see the motion section
-     below), so a drawing only moves while someone is moving past it and costs
-     nothing at rest. `.plate` is the figure whose passage through the
-     viewport drives it. */
-  .flow {
-    stroke-dasharray: 5 7;
-  }
-
-  .plate {
-    view-timeline-name: --plate;
-  }
-
-  /* ── Footer sign-off ──────────────────────────────────────────────────────
-     The handle, large and nearly invisible. Drawn as generated content from
-     `data-mark` rather than as text: it is decoration, so it should not be
-     read out, indexed, or held to the contrast a sentence needs. */
-  .footer-mark::before {
-    content: attr(data-mark);
-  }
-
-  /* A live pulse for active / available states. */
-  .pulse-dot {
-    position: relative;
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    flex: none;
-    background: var(--signal);
-  }
-
-  .pulse-dot::after {
-    content: "";
+}
+.letter {
     position: absolute;
-    inset: 0;
-    background: var(--signal);
-    animation: sk-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
+    left: calc(var(--mx) / 1673 * 100%);
+    top: calc(var(--my) / 1690 * 100%);
+    width: calc(var(--w) / 1673 * 100%);
+}
+.letter svg { display: block; width: 100%; height: auto; overflow: visible; }
+.letter use, .hang { touch-action: none; }
+.letter .face, .letter .side use {
+    pointer-events: visiblePainted;
+    cursor: grab;
+}
+.letter .face { fill: var(--sign); transition: fill 0.35s; }
+.letter .side { fill: var(--sign-side); }
+.dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+
+[data-lights="off"] .letter svg {
+    filter: drop-shadow(0 0 6px #ff5a45) drop-shadow(0 0 28px #ff3a2599);
 }
 
-@layer utilities {
-  .text-pretty {
-    text-wrap: pretty;
-  }
-}
-
-@keyframes sk-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes sk-drift {
-  from { transform: translate3d(-4%, -3%, 0) scale(1); }
-  to { transform: translate3d(5%, 4%, 0) scale(1.12); }
-}
-
-@keyframes sk-flow {
-  to { stroke-dashoffset: -120; }
-}
-
-/* The wordmark's underscore, blinking like a terminal caret. */
-@keyframes sk-caret {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-@keyframes sk-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0; transform: scale(2.6); }
-}
-
-/* ─── Motion ─────────────────────────────────────────────────────────────────
-   Motion is kept for things that are live: the dial turning, the sweep, the
-   pulse on what is available, and data moving along the drawings' live lines
-   as they scroll past. Nothing fades in for the sake of it — content is on
-   the page when the page is.
-
-   The one entrance is the hero's, on load. Its words only settle
-   (`.animate-settle`, transform alone) instead of fading in: text that starts
-   at opacity 0 is not counted as painted, so the browser's "largest
-   contentful paint" used to fall on the tiny wordmark in the header, late.
-   The heading is now on screen from the first frame; the portrait still
-   rises in just behind it. */
-
-@keyframes sk-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes sk-settle {
-  from { transform: translateY(10px); }
-  to { transform: none; }
-}
-
-.animate-rise {
-  animation: sk-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-settle {
-  animation: sk-settle 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Scroll-driven, so it runs only while the page moves, with no observer and
-   no JavaScript. Browsers without support keep the dashes standing still. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Data moves along the live lines as their drawing scrolls past. */
-    .flow {
-      animation: sk-flow linear both;
-      animation-timeline: --plate;
+@media (min-width: 45rem) {
+    .sign {
+        width: min(64vw, 68rem);
+        aspect-ratio: 3234 / 785;
     }
-  }
+    .letter {
+        left: calc(var(--x) / 3234 * 100%);
+        top: calc(var(--y) / 785 * 100%);
+        width: calc(var(--w) / 3234 * 100%);
+    }
 }
+
+/* The underscore is a cursor. It blinks three times and then behaves. */
+@keyframes blink { 50% { opacity: 0.15; } }
+.letter-cursor svg { animation: blink 1s steps(1) 0.6s 3; }
+
+.hang {
+    position: absolute;
+    z-index: 5;
+    width: var(--photo);
+    cursor: grab;
+    pointer-events: auto;
+}
+.hang img { pointer-events: none; }
+
+.settling { transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1); }
+
+/* ── Bands ────────────────────────────────────────────────────────────── */
+
+.band { position: relative; display: block; isolation: isolate; }
+.band-ground { position: absolute; inset: 0; z-index: -1; background: var(--ground); transition: background-color 0.35s; }
+.band .mark { transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+.mark-paper { transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); transform: translateY(-20px); }
+.band:is(:hover, :focus-visible) .mark-paper { transform: none; }
+.mark-a, .mark-b { transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.band:is(:hover, :focus-visible) .mark-a { transform: translateX(52px); }
+.band:is(:hover, :focus-visible) .mark-b { transform: translateX(-52px); }
+.spin { transform-box: fill-box; transform-origin: center; transition: transform 1.4s cubic-bezier(0.1, 0.7, 0.2, 1); }
+.band:is(:hover, :focus-visible) .spin { transform: rotate(720deg); }
+@keyframes frames { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.band:is(:hover, :focus-visible) .mark-f1 { animation: frames 0.4s steps(1) infinite; }
+.band .mark-f2 { opacity: 0; }
+.band:is(:hover, :focus-visible) .mark-f2 { animation: frames 0.4s steps(1) -0.2s infinite; }
+
+/* ── Page changes: the band's colour floods the screen ────────────────── */
+
+::view-transition-group(.flood) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1);
+}
+::view-transition-old(.flood), ::view-transition-new(.flood) {
+    height: 100%;
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-group(.name) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1); }
+/* Going home to a band that is off screen: nothing to shrink into, so fade. */
+@keyframes vanish { to { opacity: 0; } }
+::view-transition-old(.flood):only-child, ::view-transition-old(.name):only-child { animation: vanish 0.3s both; }
+@keyframes appear { from { opacity: 0; } }
+::view-transition-new(.body) { animation: appear 0.25s 0.3s both; }
+/* Colour at the back, then the page, then the name riding on top. */
+::view-transition-group(.body) { z-index: 1; }
+::view-transition-group(.name) { z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  .animate-rise, .animate-settle, .pulse-dot::after, .flow,
-  .hero-glow, .hero-sweep, .hero-dial, .wordmark-caret { animation: none !important; }
-
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    *, ::before, ::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+@keyframes fan { to { transform: rotate(360deg); } }

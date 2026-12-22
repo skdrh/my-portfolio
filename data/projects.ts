@@ -1,0 +1,233 @@
+/**
+ * The four projects with a page of their own.
+ *
+ * `line` is all the home page says. Everything else lives on /work/[slug].
+ * Facts come from the case studies on dragondevs.co and from bizstock.net.
+ */
+export type Shot = {
+    /** Path without the "-light" / "-dark" suffix; both files must exist. */
+    src: string;
+    ext: "png" | "jpg";
+    w: number;
+    h: number;
+    alt: string;
+};
+
+export type Block =
+    | {kind: "text"; title: string; body: string[]}
+    | {kind: "shot"; shot: Shot}
+    | {kind: "phones"; shots: Shot[]};
+
+export type Project = {
+    slug: "bizstock" | "craftflow" | "al-nada" | "quickbeam";
+    name: string;
+    /** Daytime ground, for the share image. Same value as `.p-<slug>` in globals.css. */
+    colour: string;
+    line: string;
+    intro: string;
+    what: string;
+    when: string;
+    status: string;
+    stack: string;
+    link?: {href: string; label: string};
+    caseStudy: string;
+    toyTitle: string;
+    toyHint: string;
+    blocks: Block[];
+};
+
+const desk = (src: string, alt: string, w = 1920, h = 1020): Block => ({
+    kind: "shot",
+    shot: {src, ext: "png", w, h, alt},
+});
+const phone = (src: string, alt: string): Shot => ({src, ext: "jpg", w: 1080, h: 2400, alt});
+
+export const PROJECTS: Project[] = [
+    {
+        slug: "bizstock",
+        colour: "#ffbe3d",
+        name: "Bizstock",
+        line: "A shop till that doesn’t care if the internet is down.",
+        intro: "Billing, stock, ledgers and reports for anyone who buys and sells. It all runs on the shop’s own device, so it keeps working when the connection doesn’t. I designed, built and shipped it on my own.",
+        what: "My own product",
+        when: "2025, ongoing",
+        status: "Live and shipping regularly",
+        stack: "Tauri, Rust, React, TypeScript, SQLite, Drizzle",
+        link: {href: "https://bizstock.net", label: "bizstock.net"},
+        caseStudy: "https://dragondevs.co/case-studies/bizstock-inventory-pos-app",
+        toyTitle: "Pull the Wi-Fi, keep selling",
+        toyHint: "Ring up a few things, switch the Wi-Fi off, and ring up some more.",
+        blocks: [
+            {
+                kind: "text",
+                title: "Shops lose their connection. Tills shouldn’t notice.",
+                body: [
+                    "Most inventory and POS tools quietly assume a reliable connection and a computer with a browser open all day. On a real shop floor, neither is guaranteed. Connections drop, and half the work happens on a phone in the stockroom.",
+                    "So the data lives on the device, in a local database. Every tap is instant because nothing waits on a server. When there is a connection, the devices catch each other up.",
+                ],
+            },
+            desk("/work/bizstock/pos", "Bizstock point of sale, with a product grid on the left and a live cart totalling on the right"),
+            {
+                kind: "text",
+                title: "The awkward parts of real stock",
+                body: [
+                    "A pharmacy needs batch numbers and expiry dates. A phone shop needs to follow an IMEI from purchase to sale. A grocer sells by weight, and a wholesaler gets paid weeks later. Bizstock handles all of them, and each business only sees the parts it uses.",
+                    "There is also an assistant you can ask in plain words. It answers from the shop’s own records and shows the figures it used.",
+                ],
+            },
+            {
+                kind: "phones",
+                shots: [
+                    phone("/work/bizstock/phone-till", "Billing on the Bizstock Android app, a six-line cart ready for cash, card or e-wallet"),
+                    phone("/work/bizstock/phone-orders", "The Bizstock orders screen on Android, with total sales, order count and returns"),
+                    phone("/work/bizstock/phone-ledger", "One customer’s ledger in the Bizstock Android app, with the outstanding balance"),
+                ],
+            },
+            {
+                kind: "text",
+                title: "One codebase, counter to pocket",
+                body: [
+                    "Windows for the counter and Android for the shop floor, built from the same code. Every screen is in English and Urdu, laid out right to left where it should be. Arabic is next.",
+                ],
+            },
+            desk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance"),
+        ],
+    },
+    {
+        slug: "craftflow",
+        colour: "#f9a9b9",
+        name: "CraftFlow",
+        line: "One workspace for a studio that ran on spreadsheets and chat.",
+        intro: "CraftKSA is a design and craft studio in Saudi Arabia that outgrew the tools it started with. CraftFlow puts its projects, clients, contracts and quotations in one place, in Arabic and English.",
+        what: "Client work, with dragondevs",
+        when: "2025",
+        status: "Live",
+        stack: "Next.js, TypeScript, PostgreSQL, Drizzle, NextAuth, next-intl",
+        link: {href: "https://craftksa.com", label: "craftksa.com"},
+        caseStudy: "https://dragondevs.co/case-studies/craftflow-operations-platform",
+        toyTitle: "Tidy up the studio",
+        toyHint: "This is roughly how it looked before. Tidy it up, then switch the language.",
+        blocks: [
+            {
+                kind: "text",
+                title: "The status was in someone’s head",
+                body: [
+                    "Contracts sat in one folder and quotations in another. Nothing was searchable, and a report meant putting the picture together by hand.",
+                    "We mapped how a job really moves, from first conversation to signed contract to delivery. That map became the data model and the interface.",
+                ],
+            },
+            desk("/work/craftflow/workspace", "A CraftFlow project page with progress, designer, client, location and latest activity", 1905, 1012),
+            {
+                kind: "text",
+                title: "Arabic and English, both first",
+                body: [
+                    "The team works in both languages every day, so right to left was part of the design from the start. Switch the language and the whole workspace turns around with it.",
+                ],
+            },
+            desk("/work/craftflow/dashboard", "The CraftFlow dashboard in Arabic, laid out right to left", 1905, 1012),
+            {
+                kind: "text",
+                title: "Everyone sees their part",
+                body: [
+                    "Admins, designers and staff each get what’s relevant to them. Quotations follow one template, contracts track their payments, and handover photos live on the task they belong to. Setting up a new project takes minutes.",
+                ],
+            },
+            desk("/work/craftflow/contract-detail", "A CraftFlow contract with its installments and payment status", 1905, 1012),
+        ],
+    },
+    {
+        slug: "al-nada",
+        colour: "#86cdf7",
+        name: "Al Nada",
+        line: "A cooling company with 25 years of customers, finally online.",
+        intro: "Al Nada spent over two decades earning trust in cooling, almost all of it offline. Now people can find the right cooler, buy it and get it serviced from one store, in Arabic or English.",
+        what: "Client work, with dragondevs",
+        when: "2025",
+        status: "Live",
+        stack: "Next.js, Payload CMS, PostgreSQL, PayTabs, next-intl",
+        link: {href: "https://store.alnada.sa", label: "store.alnada.sa"},
+        caseStudy: "https://dragondevs.co/case-studies/alnada-cooling-ecommerce",
+        toyTitle: "It’s 46° in here",
+        toyHint: "Pick the place that needs cooling.",
+        blocks: [
+            {
+                kind: "text",
+                title: "A big catalogue is hard to shop alone",
+                body: [
+                    "In a showroom, someone walks you from portable units to central systems. Online, you’re on your own with a long list. So the store asks where the cooler is going and helps you narrow it down from there.",
+                ],
+            },
+            desk("/work/alnada/recommendations", "The Al Nada product finder asking where the cooler will be installed: house, farm, warehouse, shop or guest house", 1896, 866),
+            {
+                kind: "text",
+                title: "Buying it should feel familiar",
+                body: [
+                    "Product pages carry the specs that matter for cooling. Checkout is built around how Saudi customers already pay, with account verification and discount codes.",
+                ],
+            },
+            desk("/work/alnada/product", "An Al Nada product page for a desert cooler, with airflow, coverage and technical specifications", 1894, 870),
+            {
+                kind: "text",
+                title: "Their team runs it",
+                body: [
+                    "Products, articles, troubleshooting guides, and maintenance and quote requests all sit in one admin. The Al Nada team publishes without waiting on a developer.",
+                ],
+            },
+            desk("/work/alnada/storefront", "The Al Nada storefront, with options to get recommendations, request a quote or request maintenance", 1890, 871),
+        ],
+    },
+    {
+        slug: "quickbeam",
+        colour: "#fff04a",
+        name: "Quickbeam",
+        line: "Sends files with no network at all, if it has to.",
+        intro: "Moving a file between two devices on the same desk is still harder than it should be. Quickbeam has three ways across, and when one isn’t there it drops to the next. The last one only needs a screen and a camera.",
+        what: "My own product, with dragondevs",
+        when: "2026",
+        status: "In development, sending and receiving both work",
+        stack: "Flutter, Dart, Kotlin",
+        caseStudy: "https://dragondevs.co/case-studies/quickbeam-offline-file-transfer",
+        toyTitle: "Try to stop it",
+        toyHint: "Send the picture, then cut the connections while it’s going.",
+        blocks: [
+            {
+                kind: "text",
+                title: "First, the network you’re on",
+                body: [
+                    "The sender runs a small web server and streams files straight off the disk. The other side opens a link in whatever browser it has. There’s no install, no account and no cloud. A 5 MB file arrived byte-identical at 38.5 MB/s.",
+                ],
+            },
+            desk("/work/quickbeam/main", "The Quickbeam window, ready for files, a paste or text"),
+            {
+                kind: "text",
+                title: "Then, a network it makes itself",
+                body: [
+                    "If the devices have nothing to meet on, the sender opens its own local hotspot. The other device joins by pointing its camera at a code. When a camera can’t help, six digits will do. They name the session and nothing else, and wrong guesses are rate-limited.",
+                ],
+            },
+            {
+                kind: "text",
+                title: "Then, light",
+                body: [
+                    "With no network of any kind, the file becomes a stream of QR codes on one screen, filmed by the other device. A camera can’t ask for a frame it missed. So every frame is a different mix of the whole file, and the receiver collects frames until it has enough. Which ones arrive doesn’t matter.",
+                ],
+            },
+            desk("/work/quickbeam/beambylight", "Quickbeam sending a file as an animated QR code, with speed and density controls"),
+            {
+                kind: "text",
+                title: "What’s next",
+                body: [
+                    "It works today across Android, Windows and the browser. Encrypted transfers come next, along with pairings that last, so two devices you use often recognise each other without a code.",
+                ],
+            },
+        ],
+    },
+];
+
+/**
+ * Names the page change that opens (or closes) this project. Only the band
+ * with the same name takes part, so its neighbours stay out of the way.
+ */
+export const openType = (slug: string) => `open-${slug}`;
+
+export const getProject = (slug: string) => PROJECTS.find((p) => p.slug === slug);
