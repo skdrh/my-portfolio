@@ -3,7 +3,8 @@
 import Image from "next/image";
 import {type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState} from "react";
 import type * as MatterNS from "matter-js";
-import {GLYPHS} from "@/data/glyphs";
+import {type Glyph, GLYPHS} from "@/data/glyphs";
+import {startSign} from "@/lib/glitch";
 
 type Matter = typeof MatterNS;
 type Piece = {
@@ -19,8 +20,18 @@ type World = {
     frame: number;
 };
 
+/** Back to front. Only the face shows at rest; lib/glitch.ts moves the others. */
+const LAYERS = ["ghost ghost-cyan", "ghost ghost-pink", "face", "slice slice-a", "slice slice-b", "slice slice-c"];
 const STEP = 1000 / 60;
 const MAX_SPEED = 45;
+
+function Outline({glyph, className}: {glyph: Glyph; className?: string}) {
+    return (
+        <svg className={className} viewBox={`0 0 ${glyph.w} ${glyph.h}`} aria-hidden>
+            <path d={glyph.d} />
+        </svg>
+    );
+}
 
 function place({el, body, home}: Piece, angle = body.angle) {
     el.style.transform = `translate(${body.position.x - home.x}px, ${body.position.y - home.y}px) rotate(${angle}rad)`;
@@ -55,6 +66,7 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 export function Wall() {
     const wall = useRef<HTMLElement>(null);
     const letters = useRef<(HTMLDivElement | null)[]>([]);
+    const sign = useRef<HTMLDivElement>(null);
     const sticker = useRef<HTMLDivElement>(null);
     const matter = useRef<Matter | null>(null);
     const world = useRef<World | null>(null);
@@ -337,6 +349,8 @@ export function Wall() {
         move();
     };
 
+    useEffect(() => (sign.current ? startSign(sign.current) : undefined), []);
+
     useEffect(() => {
         const idle = window.setTimeout(() => void load(), 1200);
         let width = window.innerWidth;
@@ -384,7 +398,7 @@ export function Wall() {
             <div className="gutter">
                 <div className="perch">
                     <div className="dragon" aria-hidden />
-                    <div className="sign" role="img" aria-label="skdrh">
+                    <div ref={sign} className="sign" role="img" aria-label="skdrh">
                         {GLYPHS.map((g, i) => (
                             <div
                                 key={g.char}
@@ -397,13 +411,18 @@ export function Wall() {
                                         "--x": g.x,
                                         "--y": g.y,
                                         "--w": g.w,
+                                        "--i": i,
                                     } as CSSProperties
                                 }
                                 onPointerDown={(e) => void grab(e, i)}
                             >
-                                <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
-                                    <path className="face" d={g.d} />
-                                </svg>
+                                <span className="glow" />
+                                {LAYERS.map((layer) => (
+                                    <Outline key={layer} glyph={g} className={layer} />
+                                ))}
+                                <span className="shine">
+                                    <Outline glyph={g} />
+                                </span>
                             </div>
                         ))}
                     </div>

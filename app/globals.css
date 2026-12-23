@@ -49,7 +49,7 @@
     --ink: #eef1ff;
     --soft: #b0b9dc;
     --paper: #222b4d;
-    --sign: #a3bcf7;
+    --sign: #c3d3ff;
     --dragon: #8ea9ff;
     --card: #333e66;
     --pen: #d5ddf5;
@@ -210,8 +210,8 @@ body {
     /* On the box, because browsers ignore it on shapes inside an SVG. */
     touch-action: none;
 }
-.letter svg { display: block; width: 100%; height: auto; overflow: visible; }
-.letter .face {
+.letter svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.letter .face path {
     fill: var(--sign);
     transition: fill 0.35s;
     pointer-events: visiblePainted;
@@ -219,14 +219,41 @@ body {
 }
 .dragging, .dragging * { cursor: grabbing !important; user-select: none; }
 
-[data-lights="off"] .letter svg {
-    filter: drop-shadow(0 0 10px #3f6dff80) drop-shadow(0 0 30px #2f5bff59);
+/* Lights off: neon. The glow is a picture, because a live blur is too slow for cheap phones. */
+.letter :is(.glow, .ghost, .slice, .shine) { position: absolute; top: 0; left: 0; pointer-events: none; }
+.glow { display: none; }
+[data-lights="off"] .glow {
+    display: block;
+    z-index: -1; /* Behind every letter, not only its own. */
+    left: calc(-450 / var(--w) * 100%);
+    width: calc(1777 / var(--w) * 100%);
+    margin-top: calc(-450 / var(--w) * 100%);
+    aspect-ratio: 1777 / 1685;
+    will-change: transform; /* Its own layer, so a tear never redraws it. */
+    background: url("/skdrh-glow.webp") calc(var(--i) * 25%) 0 / 500% 100%;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The tubes strike once when the lights go off. Never more than three flashes a second. */
+    [data-lights="off"] .sign, [data-lights="off"] .dragon { animation: strike 1.1s steps(1) backwards; }
+}
+/* Hidden until lib/glitch.ts moves them. */
+.letter :is(.ghost, .slice, .shine) { opacity: 0; }
+.ghost-cyan { fill: #4d86f0; }
+.ghost-pink { fill: #e2776a; }
+[data-lights="off"] .ghost-cyan { fill: #6fdcff; }
+[data-lights="off"] .ghost-pink { fill: #e07ac4; }
+.slice { fill: var(--sign); }
+/* Lights on: a band of sun. The window slides one way, the letter inside it the other. */
+.letter .shine { width: calc(300 / var(--w) * 100%); height: 100%; overflow: hidden; transform-origin: 0 0; }
+.shine svg { width: calc(var(--w) / 300 * 100%); transform-origin: 0 0; fill: #7d9fe0; }
+[data-lights="off"] .shine { display: none; }
+@keyframes strike { 0% { opacity: 0.12; } 22% { opacity: 0.9; } 30% { opacity: 0.2; } 68% { opacity: 1; } 76% { opacity: 0.45; } 84% { opacity: 1; } }
 
 @media (min-width: 45rem) {
     /* Phones take only the height they need; wider screens leave the letters room to fall. */
     .wall { min-height: 38rem; }
-    .perch { --sign-w: calc(var(--content) * 0.64); margin: calc(var(--sign-w) * 0.4 - 4.25rem) 0 0; }
+    .perch { --sign-w: calc(var(--content) * 0.44); margin: calc(var(--sign-w) * 0.4 + 3rem) 0 0 calc(var(--sign-w) * 0.25); }
 }
 
 @media (min-width: 64rem) {
