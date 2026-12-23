@@ -1,9 +1,11 @@
 import type {Metadata, Viewport} from "next";
-import {Gabarito} from "next/font/google";
+import {Caveat, Gabarito} from "next/font/google";
+import {ToTop} from "@/components/to-top";
 import {SITE} from "@/data/site";
 import "./globals.css";
 
 const gabarito = Gabarito({variable: "--font-gabarito", subsets: ["latin"]});
+const caveat = Caveat({variable: "--font-caveat", weight: "700", subsets: ["latin"]});
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE.url),
@@ -26,11 +28,14 @@ const LIGHTS = `(function(){var v;try{v=localStorage.getItem("lights")}catch(e){
 
 export default function RootLayout({children}: LayoutProps<"/">) {
     return (
-        <html lang="en" className={gabarito.variable} suppressHydrationWarning>
+        <html lang="en" className={`${gabarito.variable} ${caveat.variable}`} suppressHydrationWarning>
             <head>
                 <script dangerouslySetInnerHTML={{__html: LIGHTS}} />
             </head>
-            <body>{children}</body>
+            <body>
+                {children}
+                <ToTop />
+            </body>
         </html>
     );
 }

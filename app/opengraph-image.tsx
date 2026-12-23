@@ -1,6 +1,6 @@
 import {SHARE_SIZE, shareImage, signImage} from "@/lib/share";
 
-export const alt = "A red sign reading skdrh";
+export const alt = "A dark blue sign reading SKDRH";
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
 

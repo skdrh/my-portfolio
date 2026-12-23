@@ -19,23 +19,31 @@ export const LINKS = {
 } as const;
 
 /** Earlier projects. One line each, and the source where it is public. */
-export const EARLIER: {name: string; line: string; source?: string}[] = [
+export const EARLIER: {name: string; line: string; source?: {label: string; href: string}[]}[] = [
     {
         name: "Project Manager",
         line: "Projects, tasks and people for software houses. Open source.",
-        source: "https://github.com/skdrh/project-manager",
+        source: [{label: "Source", href: "https://github.com/skdrh/project-manager"}],
     },
     {
         name: "Issue Tracker",
         line: "Bugs go in, fixes come out.",
-        source: "https://github.com/skdrh/issue-tracker",
+        source: [{label: "Source", href: "https://github.com/skdrh/issue-tracker"}],
     },
     {
         name: "ChatApp",
         line: "Random rooms, who’s online, private messages. Django, from scratch.",
-        source: "https://github.com/skdrh/chatapp",
+        source: [{label: "Source", href: "https://github.com/skdrh/chatapp"}],
     },
     {name: "MedLab Manager", line: "Stock, sales and invoices for lab and medicine suppliers."},
     {name: "Gallery Next", line: "Image uploads with permissions and Google or GitHub sign-in."},
+    {
+        name: "FTMS",
+        line: "Football tournaments, from the group draw to the final. React and Django.",
+        source: [
+            {label: "Frontend source", href: "https://github.com/skdrh/ftms-frontend"},
+            {label: "Backend source", href: "https://github.com/skdrh/ftms-backend"},
+        ],
+    },
     {name: "School LMS", line: "A learning platform built with OBS. I did the UI and core features."},
 ];

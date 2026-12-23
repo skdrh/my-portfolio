@@ -19,7 +19,7 @@ No environment variables, no database, no trackers. Every page is static.
 | `data/projects.ts` | The four projects: the home page line and the full page    |
 | `data/site.ts`     | Name, address, links, and the short list of earlier work   |
 | `data/about.ts`    | Story, jobs, rules, tools, questions                       |
-| `public/skdrh-print.png` | The portrait on the wall, a halftone print made from `skdrh.jpg` |
+| `public/skdrh-body.webp` | The taped-up print on the wall, a square crop of the illustrated portrait |
 | `public/work/`     | Screenshots, always in pairs: `name-light` and `name-dark` |
 
 ## Adding a project
@@ -35,7 +35,8 @@ The page, sitemap, `/llms.txt` and structured data follow on their own.
 
 ## How the sign works
 
-`components/wall.tsx`. The letters are SVG outlines (`data/glyphs.ts`, from Dela
-Gothic One, SIL OFL). Physics is matter-js, loaded once the page is idle. Nothing
-runs until someone touches the sign, and the loop stops when everything lies
+`components/wall.tsx`. The letters are SVG outlines traced from the dragon logo
+(`data/glyphs.ts`), hung exactly over the painted logo behind them
+(`public/skdrh-dragon.svg`). Physics is matter-js, loaded once the page is
+idle. Nothing runs until someone touches the sign, and the loop stops when everything lies
 still. The headline is a set of shelves, so letters land on the words.

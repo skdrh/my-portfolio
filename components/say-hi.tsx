@@ -37,7 +37,7 @@ export function SayHi() {
     };
 
     return (
-        <footer id="say-hi" className="gutter pb-10 pt-24 md:pt-36">
+        <footer id="say-hi" className="gutter pb-24 pt-24 md:pb-10 md:pt-36">
             <h2 className="text-[clamp(3.25rem,10vw,9rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">Say hi</h2>
             <p className="mt-6 max-w-[34ch] text-xl leading-snug md:text-2xl">
                 Tell me the problem. I&rsquo;ll tell you honestly whether I&rsquo;m the right person for it.

@@ -17,7 +17,7 @@ export function GET() {
         ...PROJECTS.map((p) => `- [${p.name}](${SITE.url}/work/${p.slug}) (${p.when}. ${p.status}): ${p.line} ${p.intro} Built with ${p.stack}.`),
         "",
         "## Earlier projects",
-        ...EARLIER.map((e) => `- ${e.name}: ${e.line}${e.source ? ` ${e.source}` : ""}`),
+        ...EARLIER.map((e) => `- ${e.name}: ${e.line}${(e.source ?? []).map((s) => ` ${s.href}`).join("")}`),
         "",
         "## Experience",
         ...JOBS.map((j) => `- ${j.when}: ${j.what}, ${j.where}. ${j.note}`),

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import {type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState} from "react";
 import type * as MatterNS from "matter-js";
-import {GLYPHS, SIDES} from "@/data/glyphs";
+import {GLYPHS} from "@/data/glyphs";
 
 type Matter = typeof MatterNS;
 type Piece = {
@@ -21,10 +21,6 @@ type World = {
 
 const STEP = 1000 / 60;
 const MAX_SPEED = 45;
-/** String length above the photo, in px. Matches the SVG below. */
-const STRING = 56;
-/** The sides stick out 56 units down-right; collide with those too. */
-const DEPTH = {w: 36, h: 52};
 
 function place({el, body, home}: Piece, angle = body.angle) {
     el.style.transform = `translate(${body.position.x - home.x}px, ${body.position.y - home.y}px) rotate(${angle}rad)`;
@@ -49,8 +45,8 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 }
 
 /**
- * The wall: a sign you can take apart, a photo on a nail, and the headline,
- * which the letters land on.
+ * The wall: a sign you can take apart, a sticker you can move, and the
+ * headline, which the letters land on.
  *
  * Nothing runs until someone touches it. The physics library loads when the
  * page is idle, the world is built from wherever the elements are on screen
@@ -59,7 +55,7 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 export function Wall() {
     const wall = useRef<HTMLElement>(null);
     const letters = useRef<(HTMLDivElement | null)[]>([]);
-    const photo = useRef<HTMLDivElement>(null);
+    const sticker = useRef<HTMLDivElement>(null);
     const matter = useRef<Matter | null>(null);
     const world = useRef<World | null>(null);
     const run = useRef(0);
@@ -112,12 +108,11 @@ export function Wall() {
         if (!M || !root) return null;
         if (world.current) return world.current;
 
-        const {Bodies, Body, Composite, Constraint, Engine, Events} = M;
+        const {Bodies, Body, Composite, Engine, Events} = M;
         const box = root.getBoundingClientRect();
         const W = box.width;
         const H = box.height;
-        // Leave room at the bottom for the sides of a letter lying on its head.
-        const floor = H - 14;
+        const floor = H - 6;
         const engine = Engine.create({gravity: {x: 0, y: 1.1, scale: 0.001}});
         const pieces: Piece[] = [];
         const skin = {friction: 0.5, restitution: 0.3, frictionAir: 0.008};
@@ -136,37 +131,22 @@ export function Wall() {
             const left = r.left - box.left;
             const top = r.top - box.top;
             const k = r.width / g.w;
-            const parts = g.hit.map(([x, y, w0, h0]) => {
-                const w = w0 + DEPTH.w;
-                const h = h0 + DEPTH.h;
-                return Bodies.rectangle(left + (x + w / 2) * k, top + (y + h / 2) * k, w * k, h * k, skin);
-            });
+            const parts = g.hit.map(([x, y, w, h]) =>
+                Bodies.rectangle(left + (x + w / 2) * k, top + (y + h / 2) * k, w * k, h * k, skin),
+            );
             const body = parts.length > 1 ? Body.create({parts, ...skin}) : parts[0];
             // Created loose and then pinned, so unpinning restores its mass.
             Body.setStatic(body, true);
             add(el, body, left, top, true);
         });
 
-        const frame = photo.current;
-        let nail: MatterNS.Constraint[] = [];
-        if (frame) {
-            const r = frame.getBoundingClientRect();
+        const stuck = sticker.current;
+        if (stuck) {
+            const r = stuck.getBoundingClientRect();
             const left = r.left - box.left;
             const top = r.top - box.top;
-            const body = Bodies.rectangle(left + r.width / 2, top + r.height / 2, r.width, r.height, {
-                ...skin,
-                frictionAir: 0.02,
-            });
-            nail = [
-                Constraint.create({
-                    pointA: {x: left + r.width / 2, y: top - STRING},
-                    bodyB: body,
-                    pointB: {x: 0, y: -r.height / 2 - STRING},
-                    length: 0,
-                    stiffness: 0.9,
-                }),
-            ];
-            add(frame, body, left, top, false);
+            const body = Bodies.rectangle(left + r.width / 2, top + r.height / 2, r.width, r.height, {...skin, isStatic: true});
+            add(stuck, body, left, top, false);
         }
 
         const fixed = {isStatic: true, friction: 0.7};
@@ -197,7 +177,7 @@ export function Wall() {
             }
         });
 
-        Composite.add(engine.world, [...ledges, ...pieces.map((p) => p.body), ...nail]);
+        Composite.add(engine.world, [...ledges, ...pieces.map((p) => p.body)]);
 
         // A loose letter that hits a pinned one hard enough takes it down too.
         const pinned = new Set(pieces.filter((p) => p.letter).map((p) => p.body));
@@ -253,7 +233,7 @@ export function Wall() {
             });
     };
 
-    const grab = async (e: PointerEvent<HTMLElement>, index: number | "photo") => {
+    const grab = async (e: PointerEvent<HTMLElement>, index: number) => {
         if (e.button !== 0) return;
         const root = wall.current;
         if (!root) return;
@@ -291,14 +271,11 @@ export function Wall() {
         const M = await load();
         const w = build();
         if (!w) return release();
-        const el = index === "photo" ? photo.current : letters.current[index];
-        const piece = w.pieces.find((p) => p.el === el);
+        const piece = w.pieces.find((p) => p.el === letters.current[index]);
         if (!piece) return release();
 
-        if (piece.letter) {
-            if (piece.body.isStatic) M.Body.setStatic(piece.body, false);
-            setFallen(true);
-        }
+        if (piece.body.isStatic) M.Body.setStatic(piece.body, false);
+        setFallen(true);
         if (!released) {
             const box = root.getBoundingClientRect();
             const point = {x: at.x - box.left, y: at.y - box.top};
@@ -307,13 +284,57 @@ export function Wall() {
                 bodyB: piece.body,
                 pointB: {x: point.x - piece.body.position.x, y: point.y - piece.body.position.y},
                 length: 0,
-                stiffness: piece.letter ? 0.18 : 0.03,
+                stiffness: 0.18,
                 damping: 0.08,
             });
             M.Composite.add(w.engine.world, w.drag);
             root.classList.add("dragging");
         }
         play();
+    };
+
+    /** The sticker has no weight: it follows the finger and sticks where it is let go. */
+    const peel = async (e: PointerEvent<HTMLElement>) => {
+        const root = wall.current;
+        const el = sticker.current;
+        if (e.button !== 0 || !root || !el) return;
+        e.preventDefault();
+        const id = e.pointerId;
+        const from = {x: e.clientX, y: e.clientY};
+        const at = {...from};
+        const stop = new AbortController();
+        let move = () => {};
+
+        const release = (u: globalThis.PointerEvent) => {
+            if (u.pointerId !== id) return;
+            stop.abort();
+            root.classList.remove("dragging");
+            el.classList.remove("lifted");
+        };
+        const opts = {signal: stop.signal};
+        window.addEventListener("pointermove", (m) => {
+            if (m.pointerId !== id) return;
+            at.x = m.clientX;
+            at.y = m.clientY;
+            move();
+        }, opts);
+        window.addEventListener("pointerup", release, opts);
+        window.addEventListener("pointercancel", release, opts);
+        root.classList.add("dragging");
+        el.classList.add("lifted");
+
+        const M = await load();
+        const w = build();
+        const piece = w?.pieces.find((p) => p.el === el);
+        if (!piece) return;
+        const start = {...piece.body.position};
+        move = () => {
+            if (world.current !== w) return;
+            M.Body.setPosition(piece.body, {x: start.x + at.x - from.x, y: start.y + at.y - from.y});
+            place(piece);
+            play();
+        };
+        move();
     };
 
     useEffect(() => {
@@ -335,72 +356,64 @@ export function Wall() {
 
     return (
         <section ref={wall} className="wall -mt-[5.25rem] pt-[5.25rem]" aria-label="Introduction">
-            <div className="gutter pt-2 md:pt-[7vh]">
-                <div className="sign" role="img" aria-label="skdrh">
-                    {GLYPHS.map((g, i) => (
-                        <div
-                            key={g.char}
-                            ref={(el) => {
-                                letters.current[i] = el;
-                            }}
-                            className="letter"
-                            style={
-                                {
-                                    "--x": g.x,
-                                    "--y": g.y,
-                                    "--w": g.w,
-                                    "--mx": i > 2 ? g.x - 2277 : g.x,
-                                    "--my": i > 2 ? g.y + 880 : g.y,
-                                } as CSSProperties
-                            }
-                            onPointerDown={(e) => void grab(e, i)}
-                        >
-                            <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
-                                <defs>
-                                    <path id={`glyph-${i}`} d={g.d} />
-                                </defs>
-                                <g className="side">
-                                    {SIDES.map((n) => (
-                                        <use key={n} href={`#glyph-${i}`} x={n} y={n} />
-                                    ))}
-                                </g>
-                                <use className="face" href={`#glyph-${i}`} />
-                            </svg>
-                        </div>
-                    ))}
+            <div
+                ref={sticker}
+                className="sticker relative z-[5] mx-auto mt-3 w-[min(68vw,34svh)] md:absolute md:right-[calc(var(--gutter)+0.75rem)] md:mt-0 md:top-[calc(7vh+5.75rem)] md:w-[max(11rem,var(--content)*0.235)]"
+                onPointerDown={(e) => void peel(e)}
+            >
+                <span className="print">
+                    <Image
+                        src="/skdrh-body.webp"
+                        alt="Salman Khan (skdrh), founder of dragondevs"
+                        width={960}
+                        height={960}
+                        preload
+                        quality={90}
+                        draggable={false}
+                        sizes="(min-width: 1024px) 20rem, (min-width: 720px) 22vw, 68vw"
+                        className="h-auto w-full"
+                    />
+                    <span className="caption">that&rsquo;s me</span>
+                    <svg viewBox="0 0 120 36" className="tape" aria-hidden>
+                        <path d="M3 0H117l3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 2 4H2l-2-4 3-4-3-4 3-4-3-4 3-4-3-4 3-4-3-4z" fill="#ffd76a" />
+                        <path d="M3 7H117M3 27H117" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" />
+                    </svg>
+                </span>
+            </div>
+
+            <div className="gutter">
+                <div className="perch">
+                    <div className="dragon" aria-hidden />
+                    <div className="sign" role="img" aria-label="skdrh">
+                        {GLYPHS.map((g, i) => (
+                            <div
+                                key={g.char}
+                                ref={(el) => {
+                                    letters.current[i] = el;
+                                }}
+                                className="letter"
+                                style={
+                                    {
+                                        "--x": g.x,
+                                        "--y": g.y,
+                                        "--w": g.w,
+                                    } as CSSProperties
+                                }
+                                onPointerDown={(e) => void grab(e, i)}
+                            >
+                                <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
+                                    <path className="face" d={g.d} />
+                                </svg>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 
-            <div
-                ref={photo}
-                className="hang right-[calc(var(--gutter)+0.5rem)] top-[calc(5.75rem+min(100vw-2*var(--gutter),58svh)*0.77+4.25rem)] [--photo:6.5rem] md:right-[calc(var(--gutter)+1vw)] md:top-[calc(7vh+9.5rem)] md:[--photo:clamp(10rem,19vw,19rem)]"
-                onPointerDown={(e) => void grab(e, "photo")}
-            >
-                <svg
-                    viewBox="0 0 100 56"
-                    preserveAspectRatio="none"
-                    className="absolute bottom-full left-0 h-14 w-full overflow-visible"
-                    aria-hidden
-                >
-                    <path d="M12 56 L50 0 L88 56" fill="none" stroke="var(--ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                </svg>
-                <span className="absolute -top-[3.9rem] left-1/2 size-3 -translate-x-1/2 rounded-full bg-ink" aria-hidden />
-                <Image
-                    src="/skdrh-print.png"
-                    alt="Salman Khan (skdrh), founder of dragondevs"
-                    width={960}
-                    height={960}
-                    preload
-                    draggable={false}
-                    sizes="(min-width: 720px) 19vw, 104px"
-                    className="aspect-square w-full border-4 border-ink md:border-8"
-                />
-            </div>
-
-            <div className="gutter mt-auto grid items-end gap-6 pb-8 pt-52 md:pt-40 md:grid-cols-[1fr_auto] md:pb-12">
+            <div className="gutter mt-auto grid items-end gap-6 pb-10 pt-12 md:grid-cols-[1fr_auto] md:pb-12">
                 <h1
                     data-shelf
-                    className="max-w-[23ch] text-[clamp(1.9rem,4.4vw,4rem)] font-semibold leading-[1.08] tracking-[-0.02em]"
+                    className="max-w-[23ch] text-[clamp(1.9rem,3.2vw,3rem)] lg:max-w-[40ch] lg:text-balance font-semibold leading-[1.08] tracking-[-0.02em]"
                 >
                     I&rsquo;m Salman Khan. Bring me a real problem and I&rsquo;ll hand you back a real product.
                 </h1>

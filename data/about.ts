@@ -14,7 +14,7 @@ export const JOBS: {when: string; what: string; where: string; note: string}[] =
         when: "2024 to 2025",
         what: "Product builder",
         where: "Bizstock",
-        note: "Designed, built and shipped it alone, from the database to the landing page.",
+        note: "An operating system for small and mid-sized businesses. I built all of it alone, from the database to the landing page.",
     },
     {
         when: "2023 to 2024",
@@ -61,11 +61,11 @@ export const TOOLS: {job: string; items: string}[] = [
 export const FAQS: {q: string; a: string}[] = [
     {
         q: "Who is Salman Khan (skdrh)?",
-        a: "A software architect and product builder, and the founder of dragondevs. Not the actor. I go by skdrh online, I’ve been building software for 8+ years, I’ve shipped 30+ projects end to end, and I built Bizstock on my own.",
+        a: "A software architect and product builder, and the founder of dragondevs. Not the actor. I go by skdrh online, I’ve been building software for 8+ years, I’ve shipped 30+ projects end to end, and I built Bizstock, an operating system for small and mid-sized businesses, on my own.",
     },
     {
         q: "What kind of work do you take on?",
-        a: "Products and the systems a business runs on: SaaS, inventory and POS, operations platforms, e-commerce, APIs and AI features. I’m most useful when the idea is still fuzzy and someone has to take it all the way to a deployed product.",
+        a: "Products and the systems a business runs on: SaaS, business management, inventory and accounting, operations platforms, e-commerce, APIs and AI features. I’m most useful when the idea is still fuzzy and someone has to take it all the way to a deployed product.",
     },
     {
         q: "Are you available for freelance or full-time work?",

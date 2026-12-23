@@ -2,18 +2,16 @@ import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {ImageResponse} from "next/og";
 import type {ReactNode} from "react";
-import {type Glyph, GLYPHS, SIDES} from "@/data/glyphs";
+import {type Glyph, GLYPHS} from "@/data/glyphs";
 
 export const SHARE_SIZE = {width: 1200, height: 630};
 
-/** Letters with their 3D sides, as an <img> source. */
+/** The letters as an <img> source. */
 export function signImage(glyphs: Glyph[] = GLYPHS) {
-    const w = Math.max(...glyphs.map((g) => g.x + g.w)) + 60;
-    const h = Math.max(...glyphs.map((g) => g.y + g.h)) + 60;
-    const layer = (n: number, fill: string) =>
-        glyphs.map((g) => `<path transform="translate(${g.x + n} ${g.y + n})" d="${g.d}" fill="${fill}"/>`).join("");
-    const sides = SIDES.map((n) => layer(n, "#a11b10")).join("");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${sides}${layer(0, "#fa3e2c")}</svg>`;
+    const w = Math.max(...glyphs.map((g) => g.x + g.w));
+    const h = Math.max(...glyphs.map((g) => g.y + g.h));
+    const letters = glyphs.map((g) => `<path transform="translate(${g.x} ${g.y})" d="${g.d}" fill="#1b3560"/>`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${letters}</svg>`;
     return {src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, ratio: h / w};
 }
 

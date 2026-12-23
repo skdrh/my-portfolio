@@ -28,7 +28,7 @@ function Piece({block}: {block: Block}) {
     if (block.kind === "shot") return <Shot shot={block.shot} sizes="92vw" />;
     if (block.kind === "phones")
         return (
-            <div className="-mx-[var(--gutter)] flex snap-x gap-5 overflow-x-auto px-[var(--gutter)] py-1 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:px-0">
+            <div className="-mx-[var(--gutter)] flex snap-x gap-5 overflow-x-auto px-[var(--gutter)] py-1 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0">
                 {block.shots.map((s) => (
                     <div key={s.src} className="w-[62vw] shrink-0 snap-center md:w-auto">
                         <Shot shot={s} sizes="(min-width: 720px) 30vw, 62vw" />

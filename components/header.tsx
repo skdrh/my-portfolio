@@ -12,7 +12,7 @@ export function Header({home = false, closing}: {home?: boolean; closing?: strin
                 </Link>
             ) : (
                 <Link href="/" transitionTypes={closing ? [closing] : undefined} aria-label="skdrh, home">
-                    <svg viewBox={`0 0 ${SIGN_W} ${SIGN_H}`} className="h-6 w-auto" fill="currentColor" aria-hidden>
+                    <svg viewBox={`0 0 ${SIGN_W} ${SIGN_H}`} className="h-5 w-auto" fill="currentColor" aria-hidden>
                         {GLYPHS.map((g) => (
                             <path key={g.char} transform={`translate(${g.x} ${g.y})`} d={g.d} />
                         ))}

@@ -30,11 +30,11 @@ export default function Home() {
                             <li key={e.name} className="leading-snug">
                                 <h3 className="text-xl font-bold">{e.name}</h3>
                                 <p className="text-soft">{e.line}</p>
-                                {e.source && (
-                                    <a className="link mt-1 inline-block font-semibold" href={e.source}>
-                                        Source<span className="sr-only"> of {e.name}</span>
+                                {e.source?.map((s) => (
+                                    <a key={s.href} className="link mr-5 mt-1 inline-block font-semibold" href={s.href}>
+                                        {s.label}<span className="sr-only"> of {e.name}</span>
                                     </a>
-                                )}
+                                ))}
                             </li>
                         ))}
                     </ul>
