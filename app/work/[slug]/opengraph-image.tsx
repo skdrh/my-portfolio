@@ -12,7 +12,7 @@ export default async function Image({params}: {params: Promise<{slug: string}>})
     if (!project) notFound();
     return shareImage(
         project.colour,
-        <div style={{fontSize: 210, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 0.9}}>{project.name}</div>,
+        <div style={{fontSize: 210, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 0.9, color: project.titleColour}}>{project.name}</div>,
             <div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-end"}}>
                 <div style={{fontSize: 50, lineHeight: 1.15, maxWidth: 780}}>{project.line}</div>
                 <div style={{fontSize: 44, fontWeight: 800}}>skdrh.com</div>

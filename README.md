@@ -19,13 +19,15 @@ No environment variables, no database, no trackers. Every page is static.
 | `data/projects.ts` | The four projects: the home page line and the full page    |
 | `data/site.ts`     | Name, address, links, and the short list of earlier work   |
 | `data/about.ts`    | Story, jobs, rules, tools, questions                       |
+| `public/skdrh-print.png` | The portrait on the wall, a halftone print made from `skdrh.jpg` |
 | `public/work/`     | Screenshots, always in pairs: `name-light` and `name-dark` |
 
 ## Adding a project
 
 1. Add it to `PROJECTS` in `data/projects.ts` and its slug to the `Project` type.
 2. Give it a colour in `app/globals.css` (`.p-<slug>`, day and night),
-   and repeat the day colour as `colour` for the share image.
+   and repeat the day colour as `colour` for the share image. Set `--title` too
+   (and `titleColour`) if the name should not be plain ink.
 3. Draw its small mark in `components/marks.tsx`.
 4. Build its toy in `components/toys/` and register it in `index.tsx`.
 
@@ -33,7 +35,7 @@ The page, sitemap, `/llms.txt` and structured data follow on their own.
 
 ## How the sign works
 
-`components/wall.tsx`. The letters are SVG outlines (`data/glyphs.ts`, from Bagel
-Fat One, SIL OFL). Physics is matter-js, loaded once the page is idle. Nothing
+`components/wall.tsx`. The letters are SVG outlines (`data/glyphs.ts`, from Dela
+Gothic One, SIL OFL). Physics is matter-js, loaded once the page is idle. Nothing
 runs until someone touches the sign, and the loop stops when everything lies
 still. The headline is a set of shelves, so letters land on the words.

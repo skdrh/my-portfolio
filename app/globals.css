@@ -6,6 +6,7 @@
  * Day: a pale painted wall, a red plastic sign. Night ([data-lights="off"]):
  * the wall goes dark blue and the sign lights up from inside. Every project
  * owns one colour, used for its band on the home page and its whole page.
+ * Bizstock and CraftFlow also set their name in their own brand colour.
  */
 @custom-variant night (&:where([data-lights="off"], [data-lights="off"] *));
 
@@ -17,6 +18,7 @@
     --color-paper: var(--paper);
     --color-sign: var(--sign);
     --color-ground: var(--ground);
+    --color-title: var(--title);
     --breakpoint-md: 45rem;
 }
 
@@ -29,6 +31,7 @@
     --sign: #fa3e2c;
     --sign-side: #a11b10;
     --ground: var(--wall);
+    --title: var(--ink);
     --gutter: clamp(1.25rem, 4vw, 4rem);
 }
 
@@ -42,13 +45,14 @@
     --sign-side: #b3281b;
 }
 
-.p-bizstock { --ground: #ffbe3d; --soft: #4d3a10; }
-.p-craftflow { --ground: #f9a9b9; --soft: #59303b; }
+/* Amber and teal from the Bizstock logo, the teal deepened so it reads on amber. */
+.p-bizstock { --ground: #f5b52e; --soft: #4d3a10; --title: #07565c; }
+.p-craftflow { --ground: #d3d0cc; --soft: #4a4643; --title: #bd1a12; }
 .p-al-nada { --ground: #86cdf7; --soft: #1f4257; }
 .p-quickbeam { --ground: #fff04a; --soft: #4b4710; }
 
-[data-lights="off"] .p-bizstock { --ground: #6b4300; --soft: #f1d6a4; --paper: #452b00; }
-[data-lights="off"] .p-craftflow { --ground: #6a2539; --soft: #f3c6d0; --paper: #451624; }
+[data-lights="off"] .p-bizstock { --ground: #704800; --soft: #f6deb2; --paper: #452c00; --title: #35c6ce; }
+[data-lights="off"] .p-craftflow { --ground: #2b2a2a; --soft: #c9c4c0; --paper: #1b1a1a; --title: #ff5747; }
 [data-lights="off"] .p-al-nada { --ground: #0d4a70; --soft: #b9def4; --paper: #08324d; }
 [data-lights="off"] .p-quickbeam { --ground: #565000; --soft: #ece7a0; --paper: #373300; }
 
@@ -112,6 +116,18 @@ body {
 [data-lights="off"] .shot-night { display: block; }
 [data-lights="off"] .shot-day { display: none; }
 
+/* Questions: quiet until opened, and the answer stays quieter than the question. */
+.faq { interpolate-size: allow-keywords; border-top: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.faq:last-child { border-bottom: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.faq summary { color: var(--soft); transition: color 0.2s; }
+.faq[open] summary, .faq summary:hover { color: var(--ink); }
+.faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.3s cubic-bezier(0.3, 0.9, 0.4, 1), content-visibility 0.3s allow-discrete;
+}
+.faq[open]::details-content { height: auto; }
+
 /* ── The wall ─────────────────────────────────────────────────────────── */
 
 .wall {
@@ -125,15 +141,15 @@ body {
 .sign {
     position: relative;
     z-index: 10;
-    width: min(100%, 46svh);
-    aspect-ratio: 1673 / 1690;
+    width: min(100%, 58svh);
+    aspect-ratio: 2171 / 1670;
     pointer-events: none;
 }
 .letter {
     position: absolute;
-    left: calc(var(--mx) / 1673 * 100%);
-    top: calc(var(--my) / 1690 * 100%);
-    width: calc(var(--w) / 1673 * 100%);
+    left: calc(var(--mx) / 2171 * 100%);
+    top: calc(var(--my) / 1670 * 100%);
+    width: calc(var(--w) / 2171 * 100%);
 }
 .letter svg { display: block; width: 100%; height: auto; overflow: visible; }
 .letter use, .hang { touch-action: none; }
@@ -152,18 +168,14 @@ body {
 @media (min-width: 45rem) {
     .sign {
         width: min(64vw, 68rem);
-        aspect-ratio: 3234 / 785;
+        aspect-ratio: 3495 / 790;
     }
     .letter {
-        left: calc(var(--x) / 3234 * 100%);
-        top: calc(var(--y) / 785 * 100%);
-        width: calc(var(--w) / 3234 * 100%);
+        left: calc(var(--x) / 3495 * 100%);
+        top: calc(var(--y) / 790 * 100%);
+        width: calc(var(--w) / 3495 * 100%);
     }
 }
-
-/* The underscore is a cursor. It blinks three times and then behaves. */
-@keyframes blink { 50% { opacity: 0.15; } }
-.letter-cursor svg { animation: blink 1s steps(1) 0.6s 3; }
 
 .hang {
     position: absolute;

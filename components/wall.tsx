@@ -3,7 +3,7 @@
 import Image from "next/image";
 import {type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState} from "react";
 import type * as MatterNS from "matter-js";
-import {GLYPHS} from "@/data/glyphs";
+import {GLYPHS, SIDES} from "@/data/glyphs";
 
 type Matter = typeof MatterNS;
 type Piece = {
@@ -343,14 +343,14 @@ export function Wall() {
                             ref={(el) => {
                                 letters.current[i] = el;
                             }}
-                            className={g.char === "_" ? "letter letter-cursor" : "letter"}
+                            className="letter"
                             style={
                                 {
                                     "--x": g.x,
                                     "--y": g.y,
                                     "--w": g.w,
-                                    "--mx": i > 2 ? g.x - 1721 : g.x,
-                                    "--my": i > 2 ? g.y + 905 : g.y,
+                                    "--mx": i > 2 ? g.x - 2277 : g.x,
+                                    "--my": i > 2 ? g.y + 880 : g.y,
                                 } as CSSProperties
                             }
                             onPointerDown={(e) => void grab(e, i)}
@@ -360,7 +360,7 @@ export function Wall() {
                                     <path id={`glyph-${i}`} d={g.d} />
                                 </defs>
                                 <g className="side">
-                                    {[56, 48, 40, 32, 24, 16, 8].map((n) => (
+                                    {SIDES.map((n) => (
                                         <use key={n} href={`#glyph-${i}`} x={n} y={n} />
                                     ))}
                                 </g>
@@ -373,7 +373,7 @@ export function Wall() {
 
             <div
                 ref={photo}
-                className="hang right-[calc(var(--gutter)+0.5rem)] top-[calc(5.75rem+min(100vw-2*var(--gutter),46svh)+4.25rem)] [--photo:6.5rem] md:right-[calc(var(--gutter)+1vw)] md:top-[calc(7vh+9.5rem)] md:[--photo:clamp(10rem,19vw,19rem)]"
+                className="hang right-[calc(var(--gutter)+0.5rem)] top-[calc(5.75rem+min(100vw-2*var(--gutter),58svh)*0.77+4.25rem)] [--photo:6.5rem] md:right-[calc(var(--gutter)+1vw)] md:top-[calc(7vh+9.5rem)] md:[--photo:clamp(10rem,19vw,19rem)]"
                 onPointerDown={(e) => void grab(e, "photo")}
             >
                 <svg
@@ -386,14 +386,14 @@ export function Wall() {
                 </svg>
                 <span className="absolute -top-[3.9rem] left-1/2 size-3 -translate-x-1/2 rounded-full bg-ink" aria-hidden />
                 <Image
-                    src="/skdrh.jpg"
+                    src="/skdrh-print.png"
                     alt="Salman Khan (skdrh), founder of dragondevs"
-                    width={1189}
-                    height={1280}
+                    width={960}
+                    height={960}
                     preload
                     draggable={false}
                     sizes="(min-width: 720px) 19vw, 104px"
-                    className="aspect-square w-full border-4 border-ink object-cover object-top md:border-8"
+                    className="aspect-square w-full border-4 border-ink md:border-8"
                 />
             </div>
 

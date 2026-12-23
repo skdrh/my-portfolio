@@ -23,6 +23,8 @@ export type Project = {
     name: string;
     /** Daytime ground, for the share image. Same value as `.p-<slug>` in globals.css. */
     colour: string;
+    /** Colour of the name, when it is not plain ink. Same value as `--title` there. */
+    titleColour?: string;
     line: string;
     intro: string;
     what: string;
@@ -45,7 +47,8 @@ const phone = (src: string, alt: string): Shot => ({src, ext: "jpg", w: 1080, h:
 export const PROJECTS: Project[] = [
     {
         slug: "bizstock",
-        colour: "#ffbe3d",
+        colour: "#f5b52e",
+        titleColour: "#07565c",
         name: "Bizstock",
         line: "A shop till that doesn’t care if the internet is down.",
         intro: "Billing, stock, ledgers and reports for anyone who buys and sells. It all runs on the shop’s own device, so it keeps working when the connection doesn’t. I designed, built and shipped it on my own.",
@@ -95,7 +98,8 @@ export const PROJECTS: Project[] = [
     },
     {
         slug: "craftflow",
-        colour: "#f9a9b9",
+        colour: "#d3d0cc",
+        titleColour: "#bd1a12",
         name: "CraftFlow",
         line: "One workspace for a studio that ran on spreadsheets and chat.",
         intro: "CraftKSA is a design and craft studio in Saudi Arabia that outgrew the tools it started with. CraftFlow puts its projects, clients, contracts and quotations in one place, in Arabic and English.",

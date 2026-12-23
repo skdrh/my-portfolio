@@ -17,14 +17,14 @@ export function Mark({slug}: {slug: Project["slug"]}) {
                             <path d="M42 70h22M42 82h16M42 94h22M72 70h6M72 82h6M72 94h6" stroke={ink} strokeWidth="4" />
                         </g>
                     </g>
-                    <rect x="16" y="24" width="88" height="36" rx="8" fill={ink} />
+                    <rect x="16" y="24" width="88" height="36" rx="8" fill="var(--title)" />
                     <circle cx="88" cy="42" r="5" fill="var(--ground)" />
                 </>
             )}
             {slug === "craftflow" && (
                 <>
                     <g className="mark-a">
-                        <rect x="8" y="34" width="50" height="52" rx="8" fill={ink} />
+                        <rect x="8" y="34" width="50" height="52" rx="8" fill="var(--title)" />
                         <text x="33" y="71" textAnchor="middle" fontSize="32" fontWeight="700" fill="var(--ground)">
                             A
                         </text>

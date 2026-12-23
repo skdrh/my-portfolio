@@ -75,16 +75,16 @@ export default function About() {
 
                 <section className={ROW}>
                     <h2 className={H2}>People ask</h2>
-                    <div className="space-y-2">
-                        {FAQS.map((f) => (
-                            <details key={f.q} className="group">
-                                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-2 text-xl font-bold leading-snug [&::-webkit-details-marker]:hidden">
+                    <div>
+                        {FAQS.map((f, i) => (
+                            <details key={f.q} className="faq group" open={i === 0}>
+                                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-4 text-xl font-semibold leading-snug [&::-webkit-details-marker]:hidden">
                                     {f.q}
-                                    <span className="text-2xl leading-none transition-transform group-open:rotate-45" aria-hidden>
+                                    <span className="text-2xl leading-none text-soft transition-transform group-open:rotate-45" aria-hidden>
                                         +
                                     </span>
                                 </summary>
-                                <p className="max-w-[58ch] pb-5">{f.a}</p>
+                                <p className="max-w-[58ch] pb-6 text-soft">{f.a}</p>
                             </details>
                         ))}
                     </div>
