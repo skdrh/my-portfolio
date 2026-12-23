@@ -7,6 +7,8 @@ export const SITE = {
     title: "Salman Khan (skdrh), software architect and product builder",
     description:
         "Salman Khan (skdrh) is a software architect and product builder. Founder of dragondevs and maker of Bizstock. Bring a real problem, get a real product.",
+    /** The picture search engines should show. */
+    portrait: "/salman-khan-skdrh.jpg",
     email: "starsalman01@gmail.com",
 } as const;
 

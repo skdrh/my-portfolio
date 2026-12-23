@@ -14,7 +14,7 @@ export const homeSchema = graph(
         name: SITE.name,
         alternateName: [SITE.handle, "skdrh_", `${SITE.name} (${SITE.handle})`],
         url: SITE.url,
-        image: `${SITE.url}/skdrh.jpg`,
+        image: [`${SITE.url}${SITE.portrait}`, `${SITE.url}/skdrh.jpg`],
         jobTitle: ["Software Architect", "Product Builder", "Founder"],
         description: SITE.description,
         email: `mailto:${SITE.email}`,
@@ -37,6 +37,7 @@ export const homeSchema = graph(
         url: SITE.url,
         name: SITE.title,
         mainEntity: {"@id": PERSON},
+        primaryImageOfPage: {"@type": "ImageObject", url: `${SITE.url}${SITE.portrait}`, width: 1200, height: 1200},
         isPartOf: {"@id": `${SITE.url}/#website`},
     },
 );

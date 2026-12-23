@@ -15,11 +15,19 @@ export function signImage(glyphs: Glyph[] = GLYPHS) {
     return {src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, ratio: h / w};
 }
 
-/** `top` and `bottom` stay separate: the renderer overlaps fragment children. */
-export async function shareImage(ground: string, top: ReactNode, bottom: ReactNode) {
+export async function shareFonts() {
     const [medium, heavy] = await Promise.all(
         [500, 800].map((w) => readFile(join(process.cwd(), `assets/gabarito-${w}.ttf`))),
     );
+    return [
+        {name: "Gabarito", data: medium, weight: 500 as const},
+        {name: "Gabarito", data: heavy, weight: 800 as const},
+    ];
+}
+
+/** `top` and `bottom` stay separate: the renderer overlaps fragment children. */
+export async function shareImage(ground: string, top: ReactNode, bottom: ReactNode) {
+    const fonts = await shareFonts();
     return new ImageResponse(
         (
             <div
@@ -41,10 +49,7 @@ export async function shareImage(ground: string, top: ReactNode, bottom: ReactNo
         ),
         {
             ...SHARE_SIZE,
-            fonts: [
-                {name: "Gabarito", data: medium, weight: 500},
-                {name: "Gabarito", data: heavy, weight: 800},
-            ],
+            fonts,
         },
     );
 }

@@ -13,6 +13,8 @@ export const metadata: Metadata = {
     description: SITE.description,
     authors: [{name: SITE.name, url: SITE.url}],
     openGraph: {type: "website", siteName: `${SITE.name} (${SITE.handle})`},
+    // Lets Google show the picture at full size.
+    robots: {index: true, follow: true, "max-image-preview": "large"},
     twitter: {card: "summary_large_image", creator: "@skdrh_"},
 };
 
