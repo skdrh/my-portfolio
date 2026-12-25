@@ -36,15 +36,15 @@ export function SayHi() {
             <p className="mt-6 max-w-[34ch] text-xl leading-snug md:text-2xl">
                 Tell me the problem. I&rsquo;ll tell you honestly whether I&rsquo;m the right person for it.
             </p>
-            {/* Phones: WhatsApp sits under Copy my email, on the right. */}
-            <div className="mt-8 grid w-fit grid-cols-[auto_auto] gap-3 min-[30rem]:flex">
+            {/* Phones: the buttons fill the screen edge to edge, WhatsApp on a row of its own. */}
+            <div className="mt-8 grid grid-cols-[auto_1fr] gap-3 min-[30rem]:flex">
                 <a href={`mailto:${SITE.email}`} className="btn">
                     Email me
                 </a>
                 <button type="button" onClick={() => void copy()} className="btn btn-quiet">
                     <span aria-live="polite">{copied ? "Copied" : "Copy my email"}</span>
                 </button>
-                <a href={LINKS.whatsapp} className="btn btn-quiet col-start-2">
+                <a href={LINKS.whatsapp} className="btn btn-quiet col-span-2">
                     WhatsApp
                 </a>
             </div>
