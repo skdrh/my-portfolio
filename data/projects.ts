@@ -50,14 +50,14 @@ export const PROJECTS: Project[] = [
         colour: "#f5b52e",
         titleColour: "#07565c",
         name: "Bizstock",
-        line: "Runs the whole business, even when the internet is down.",
-        intro: "Bizstock is an operating system for small and mid-sized businesses. Selling, purchasing, stock, accounts, staff, tax and reports live in one app, with an AI assistant that knows all of it. I designed, built and shipped it on my own.",
+        line: "The AI-native operating system for a whole business.",
+        intro: "Bizstock is an AI-native operating system that runs a business end to end. Selling, purchasing, stock, accounts, staff, tax and reports are modules inside it, and the AI assistant knows all of them. It works offline too. I designed, built and shipped it on my own.",
         what: "My own product",
         when: "2025, ongoing",
         status: "Live and shipping regularly",
         stack: "Rust, React, TypeScript, SQLite, Drizzle",
         link: {href: "https://bizstock.net", label: "bizstock.net"},
-        caseStudy: "https://dragondevs.co/case-studies/bizstock-inventory-pos-app",
+        caseStudy: "https://dragondevs.co/case-studies/bizstock",
         toyTitle: "Run a business for a minute",
         toyHint: "Pick one, then sell, restock and collect what you’re owed. Pull the Wi-Fi whenever you like.",
         blocks: [
@@ -69,7 +69,7 @@ export const PROJECTS: Project[] = [
                     "In Bizstock they’re one system. Make a sale and the stock, the customer’s balance, the tax and the profit all move with it. Nobody types anything twice.",
                 ],
             },
-            desk("/work/bizstock/dashboard", "The Bizstock dashboard, with revenue, orders, money owed, money collected and best sellers", 1920, 858),
+            desk("/work/bizstock/dashboard", "The Bizstock dashboard, with revenue, orders, money owed, money collected and best sellers", 2560, 1228),
             {
                 kind: "text",
                 title: "Nine kinds of business, one app",
@@ -78,7 +78,7 @@ export const PROJECTS: Project[] = [
                     "Retail, grocery, clothing and repair services run on it too. It’s the same app for all of them, and each business only sees the parts it uses.",
                 ],
             },
-            desk("/work/bizstock/pos", "Selling in Bizstock, with products by piece, weight and length on the left and a live cart on the right"),
+            desk("/work/bizstock/pos", "Selling in Bizstock, with products by piece, weight and length on the left and a live cart on the right", 2560, 1360),
             {
                 kind: "text",
                 title: "Ask it how business is going",
@@ -87,7 +87,7 @@ export const PROJECTS: Project[] = [
                     "It reads too. Photograph a supplier’s bill and the purchase fills itself in, with anything doubtful marked for you to check. The full set of reports is there when you want the detail.",
                 ],
             },
-            desk("/work/bizstock/reports", "The Bizstock report catalogue, covering sales, products, staff, brands, invoicing and customers"),
+            desk("/work/bizstock/assistant", "The Bizstock assistant answering “What were the best sellers in June 2026?” with a short summary and a ranked table", 2560, 1360),
             {
                 kind: "text",
                 title: "The internet is optional",
@@ -99,7 +99,7 @@ export const PROJECTS: Project[] = [
                 kind: "phones",
                 shots: [
                     phone("/work/bizstock/phone-till", "Billing on the Bizstock Android app, a six-line cart ready for cash, card or e-wallet"),
-                    phone("/work/bizstock/phone-stock", "Stock levels and batches in the Bizstock Android app, with low stock flagged"),
+                    phone("/work/bizstock/phone-stock", "Stock levels in the Bizstock Android app, with low stock flagged"),
                     phone("/work/bizstock/phone-ledger", "One customer’s ledger in the Bizstock Android app, with the outstanding balance"),
                 ],
             },
@@ -111,7 +111,7 @@ export const PROJECTS: Project[] = [
                     "It runs on Windows and Android from the same code, in English, Urdu, Roman Urdu and Arabic.",
                 ],
             },
-            desk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance"),
+            desk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance", 2560, 1360),
         ],
     },
     {
