@@ -1,6 +1,6 @@
 # skdrh.com
 
-Personal site of Salman Khan (skdrh). A wall with a sign you can take apart,
+Personal site of Salman Khan (skdrh). A street with a sign you can take apart,
 four projects, and a way to say hi.
 
 ```bash
@@ -19,7 +19,7 @@ No environment variables, no database, no trackers. Every page is static.
 | `data/projects.ts` | The four projects: the home page line and the full page    |
 | `data/site.ts`     | Name, address, links, and the short list of earlier work   |
 | `data/about.ts`    | Story, jobs, rules, tools, questions                       |
-| `public/skdrh-body.webp` | The taped-up print on the wall, a square crop of the illustrated portrait |
+| `public/skdrh-body.webp` | The photo on the wall, a square crop of the illustrated portrait. After changing it run `node scripts/city/photo.mjs` |
 | `public/work/`     | Screenshots, always in pairs: `name-light` and `name-dark` |
 
 ## Adding a project
@@ -33,21 +33,28 @@ No environment variables, no database, no trackers. Every page is static.
 
 The page, sitemap, `/llms.txt` and structured data follow on their own.
 
-## How the sign works
+## How the street works
 
-`components/wall.tsx`. The letters are SVG outlines traced from the dragon logo
-(`data/glyphs.ts`), hung exactly over the painted logo behind them
-(`public/skdrh-dragon.svg`). Physics is matter-js, loaded once the page is
-idle. Nothing runs until someone touches the sign, and the loop stops when everything lies
-still. The headline is a set of shelves, so letters land on the words.
+The first screen is a street in a big city, built and lit in Blender by `scripts/city`
+(see the README there) and shipped as pictures in `public/city/`: an upright
+set for phones and a wide one for everything else. `components/city.tsx` shows
+them. By day it is one picture: plain daylight, with the lamps off. At night it is
+four, laid over each other as light: the dark street, the city, the blue of the
+letters and the rose of the dragon. That is why the lights can come on one after another, and why the wet
+road lights up with them. The switch in the header (`components/lights.tsx`)
+lets the sun set or rise.
 
-Each letter is pushed out from the wall by `lib/extrude.ts` (`DEPTH`), and the
-glass rods inside it, with their clamps and faults, are laid out in `data/rods.ts`.
+It has to run on a cheap phone too. Only the sky you see is loaded first (the
+script in `app/layout.tsx` asks for it early), small laptops get the `-small`
+pictures, and the rain lies on top of everything that stands still, so nothing
+under it is drawn again. If a machine is still slow, `components/city.tsx`
+notices and stops the rain.
 
-With the lights off the dragon is neon, in four circuits (perch, body, two
-wings) baked to `public/neon-*.webp` by `node scripts/bake-neon.mjs`, and
-its eye is a flipbook of fire from `node scripts/bake-fire.mjs`. The rusty plate behind the letters
-is `node scripts/bake-plate.mjs`. With them
-on it is the same tubes in clear glass. `lib/glitch.ts` makes it blink and flap,
-and tears the letters. The tag under it (its letters are in `data/scrawl.ts`; pull it hard and its chains snap) says Open or Asleep by the clock at UTC+5
-(`isOpen` in `lib/time.ts`).
+`components/wall.tsx` hangs the things you can touch in front of it. The five
+letters are pictures of their own, placed by the outlines in `data/glyphs.ts`,
+so they can fall. Physics is matter-js, loaded once the page is idle. Nothing
+runs until someone touches the sign, and the loop stops when everything lies
+still. The headline, the photo and the "say hi" sign are in the way, so letters
+land on them. The photo is a sticker: it goes where you drag it, and stays.
+
+The dragon's eye is a flipbook of fire from `node scripts/bake-fire.mjs`.

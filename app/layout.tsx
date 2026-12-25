@@ -1,11 +1,11 @@
 import type {Metadata, Viewport} from "next";
-import {Caveat, Gabarito} from "next/font/google";
+import {Chakra_Petch, Gabarito} from "next/font/google";
 import {ToTop} from "@/components/to-top";
 import {SITE} from "@/data/site";
 import "./globals.css";
 
 const gabarito = Gabarito({variable: "--font-gabarito", subsets: ["latin"]});
-const caveat = Caveat({variable: "--font-caveat", weight: "700", subsets: ["latin"]});
+const chakra = Chakra_Petch({variable: "--font-plate", weight: "600", subsets: ["latin"]});
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE.url),
@@ -25,12 +25,15 @@ export const viewport: Viewport = {
     ],
 };
 
-/** Runs before first paint so the page never flashes the wrong lights. */
-const LIGHTS = `(function(){var v;try{v=localStorage.getItem("lights")}catch(e){}if(v!=="on"&&v!=="off")v=matchMedia("(prefers-color-scheme: dark)").matches?"off":"on";document.documentElement.dataset.lights=v})()`;
+/**
+ * Runs before first paint so the page never flashes the wrong lights. On the home
+ * page it also asks for the street under that sky, before the styles know about it.
+ */
+const LIGHTS = `(function(){var v;try{v=localStorage.getItem("lights")}catch(e){}if(v!=="on"&&v!=="off")v=matchMedia("(prefers-color-scheme: dark)").matches?"off":"on";document.documentElement.dataset.lights=v;if(location.pathname==="/"){var m=function(q){return matchMedia(q).matches},f=m("(min-aspect-ratio: 11/10)")?"desk":"phone",s=f==="desk"&&m("(max-width: 100rem) and (max-resolution: 1.1dppx)")?"-small":"";(v==="on"?["day"]:["city","dark"]).forEach(function(n){var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="/city/"+f+"-"+n+s+".avif";document.head.appendChild(l)})}})()`;
 
 export default function RootLayout({children}: LayoutProps<"/">) {
     return (
-        <html lang="en" className={`${gabarito.variable} ${caveat.variable}`} suppressHydrationWarning>
+        <html lang="en" className={`${gabarito.variable} ${chakra.variable}`} suppressHydrationWarning>
             <head>
                 <script dangerouslySetInnerHTML={{__html: LIGHTS}} />
             </head>

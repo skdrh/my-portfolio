@@ -2,10 +2,10 @@ import Link from "next/link";
 import {Lights} from "@/components/lights";
 import {GLYPHS, SIGN_H, SIGN_W} from "@/data/glyphs";
 
-/** Two things: the way home, and the light switch. */
+/** Two things: the way home, and the switch between day and night. */
 export function Header({home = false, closing}: {home?: boolean; closing?: string}) {
     return (
-        <header className="gutter relative z-20 flex items-center justify-between py-5">
+        <header className={`gutter relative z-20 flex items-center justify-between py-5 ${home ? "on-street" : ""}`}>
             {home ? (
                 <Link href="/about" className="btn btn-quiet btn-tab">
                     About me

@@ -29,17 +29,11 @@
     --soft: #465663;
     --paper: #ffffff;
     --sign: #1b3560;
-    --dragon: #1b3560;
-    --card: #ffffff;
-    --pen: #22324a;
-    /* What slips out from behind a button: the rose of the dragon. The amber is the tape's. */
+    /* What lights up under a button: the rose of the dragon. */
     --spark: #f5307f;
-    --lamp: #ffb92e;
-    --metal: #2a4a80;
-    --trough: #0a1730;
-    --floor-of: #14284c;
     --glass: #c3d0e4;
     --lit: 0;
+    --wait: 0s;
     --side: #070f20;
     --side-lit: #11244a;
     --rim: #7c9acf;
@@ -62,12 +56,6 @@
     --soft: #b0b9dc;
     --paper: #222b4d;
     --sign: #3454e4;
-    --dragon: #8ea9ff;
-    --card: #333e66;
-    --pen: #d5ddf5;
-    --metal: #2c45b8;
-    --trough: #070c2c;
-    --floor-of: #0f1a55;
     --glass: #4a5a9c;
     --lit: 1;
     --side: #0e1850;
@@ -135,21 +123,10 @@ body {
 }
 
 /*
- * Buttons are cut from the same sheet as the sign: two corners off, like its
- * letters. The filled ones have a groove where the tube would sit; the quiet
- * ones are only the tube. ::before is the plate and ::after a second one behind
- * it, which slips out when the button is touched. The shape lives on those two
- * so it never cuts off a focus ring.
+ * Buttons: a plain plate with a hairline edge. Pointed at, light comes up from
+ * under it, the way a sign lights the wall it hangs on.
  */
 .btn {
-    --cut: 0.75rem;
-    --loop-0: var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0;
-    --k2: calc(var(--cut) + 0.8px);
-    --loop-2: var(--k2) 2px, calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - var(--k2)), calc(100% - var(--k2)) calc(100% - 2px), 2px calc(100% - 2px), 2px var(--k2), var(--k2) 2px;
-    --k4: calc(var(--cut) + 1.7px);
-    --loop-4: var(--k4) 4px, calc(100% - 4px) 4px, calc(100% - 4px) calc(100% - var(--k4)), calc(100% - var(--k4)) calc(100% - 4px), 4px calc(100% - 4px), 4px var(--k4), var(--k4) 4px;
-    --k5: calc(var(--cut) + 2.2px);
-    --loop-5: var(--k5) 5.3px, calc(100% - 5.3px) 5.3px, calc(100% - 5.3px) calc(100% - var(--k5)), calc(100% - var(--k5)) calc(100% - 5.3px), 5.3px calc(100% - 5.3px), 5.3px var(--k5), var(--k5) 5.3px;
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -158,57 +135,37 @@ body {
     gap: 0.6rem;
     min-height: 2.875rem;
     /* Labels stay on one line; on narrow phones the text and the room around it shrink instead. */
-    padding: 0.4rem clamp(0.6rem, 8vw - 0.75rem, 1.3rem);
+    padding: 0.4rem clamp(0.6rem, 8vw - 0.75rem, 1.35rem);
+    border: 1px solid transparent;
+    border-radius: 0.3rem;
+    background: var(--ink) padding-box;
     color: var(--ground);
-    font-size: clamp(0.8125rem, 5.2vw, 1.125rem);
+    font-size: clamp(0.8125rem, 5.2vw, 1.0625rem);
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: translate 0.12s, rotate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+    transition: translate 0.15s, rotate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1), border-color 0.2s, box-shadow 0.25s;
 }
-.btn::before, .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--ink);
-    clip-path: polygon(evenodd, var(--loop-0), var(--loop-4), var(--loop-5), var(--k4) 4px, var(--cut) 0);
+.btn::before, .btn::after { content: ""; position: absolute; z-index: -1; border-radius: inherit; transition: opacity 0.25s, scale 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.btn::before { inset: 0; background: radial-gradient(70% 110% at 50% 125%, color-mix(in srgb, var(--spark) 75%, transparent), transparent); opacity: 0; }
+.btn::after { inset: auto 0 0; height: 2px; background: var(--spark); scale: 0 1; }
+.btn-quiet:not([aria-pressed="true"]) {
+    border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
 }
-.btn::after {
-    z-index: -2;
-    background: var(--spark);
-    clip-path: polygon(var(--loop-0));
-    opacity: 0;
-    transition: translate 0.12s, opacity 0.12s;
-}
-.btn-quiet:not([aria-pressed="true"]) { color: var(--ink); }
-.btn-quiet:not([aria-pressed="true"])::before, .btn-quiet:not([aria-pressed="true"])::after {
-    clip-path: polygon(evenodd, var(--loop-0), var(--loop-2), var(--cut) 0);
-}
-[data-lights="off"] .btn:not(:disabled) { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 55%, transparent)); }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
+.btn:not(:disabled):is(:focus-visible, :active)::before { opacity: 1; }
 @media (hover: hover) {
-    .btn:not(:disabled):hover { translate: -2px -2px; }
-    .btn:not(:disabled):hover::after { opacity: 1; translate: 4px 4px; animation: slip-back 0.26s steps(1); }
-    .btn:not(:disabled):hover::before { animation: slip-front 0.26s steps(1); }
-    [data-lights="off"] .btn:not(:disabled):hover { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--glow) 90%, transparent)); }
+    .btn:not(:disabled):hover::before { opacity: 1; }
+    .btn:not(:disabled):hover::after { scale: 1 1; }
+    .btn:not(:disabled):hover { box-shadow: 0 10px 28px -14px var(--spark); }
+    .btn-quiet:not(:disabled):hover { border-color: color-mix(in srgb, var(--ink) 60%, transparent); }
 }
-.btn:not(:disabled):active { translate: 1px 1px; }
-.btn:not(:disabled):active::after { translate: 0 0; }
-/* The sign's bad signal, once, for as long as it takes to notice. */
-@keyframes slip-front { 0% { translate: -5px 0; } 25% { translate: 3px 1px; } 50% { translate: -2px 0; } 75% { translate: 1px 0; } }
-@keyframes slip-back { 0% { translate: 9px 0; } 25% { translate: -5px 3px; } 50% { translate: 7px 1px; } 75% { translate: 3px 5px; } }
+.btn:not(:disabled):active { translate: 0 1px; }
 
-/* A small one that stands alone. Only its two cut corners are lit, until the tube runs all the way round. */
-.btn-tab { --cut: 0.5rem; min-height: 2.25rem; padding: 0.2rem clamp(0.6rem, 5vw - 0.2rem, 0.9rem); }
-.btn-tab::before {
-    background:
-        linear-gradient(var(--ink), var(--ink)) 0 0 / 1.1rem 1.1rem no-repeat,
-        linear-gradient(var(--ink), var(--ink)) 100% 100% / 1.1rem 1.1rem no-repeat;
-    transition: background-size 0.3s cubic-bezier(0.3, 0.9, 0.4, 1);
-}
-.btn-tab:is(:hover, :focus-visible)::before { background-size: 100% 100%; }
+/* A small one, for places to go. */
+.btn-tab { min-height: 2.25rem; padding: 0.2rem clamp(0.6rem, 5vw - 0.2rem, 0.85rem); font-size: 1rem; }
 
 /* The one that knocks the sign down is screwed on badly. */
 .btn-loose { padding-inline: clamp(0.6rem, 5vw - 0.2rem, 0.95rem); transform-origin: 1.2rem 50%; }
@@ -229,30 +186,57 @@ body {
 [data-fallen="true"] .btn-loose { rotate: 5deg; }
 [data-fallen="true"] .screw:last-child { translate: 0 1.6rem; rotate: 400deg; opacity: 0; }
 
-/* The light switch is a breaker: a lever, up by day and down by night. */
-.breaker {
+/*
+ * The switch between day and night is a small piece of sky over a small town.
+ * The sun rolls across and comes out as the moon, and people turn their lamps on.
+ */
+.sky {
     position: relative;
-    width: 0.8rem;
-    height: 1.35rem;
-    margin-left: -0.3rem;
-    box-shadow: inset 0 0 0 2px var(--ink);
+    flex: none;
+    width: 5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: 99rem;
+    background: linear-gradient(#5f9fdf, #ffd3a6 92%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 0 2px rgb(10 14 26 / 0.35);
+    cursor: pointer;
 }
-.breaker::before {
-    content: "";
-    position: absolute;
-    inset: 4px 4px auto;
-    height: 0.4rem;
-    background: var(--ink);
-    transition: translate 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.18s;
+.sky-night, .sky-orb, .sky-orb::before, .sky-orb::after, .sky svg { position: absolute; }
+.sky-night {
+    inset: 0;
+    background:
+        radial-gradient(circle at 18% 30%, #fff 0.6px, transparent 1.1px), radial-gradient(circle at 34% 18%, #cfe0ff 0.5px, transparent 1px),
+        radial-gradient(circle at 44% 42%, #fff 0.5px, transparent 1px), radial-gradient(circle at 10% 52%, #cfe0ff 0.5px, transparent 1px),
+        linear-gradient(#0a1030, #3a2358 92%);
+    opacity: 0;
+    transition: opacity 0.6s;
 }
-[data-lights="off"] .breaker::before { translate: 0 calc(0.95rem - 8px); background: var(--lamp); box-shadow: 0 0 8px var(--lamp); }
+.sky-orb { left: 0.5rem; top: 0.45rem; width: 1.35rem; height: 1.35rem; transition: translate 0.7s cubic-bezier(0.5, 0, 0.2, 1), rotate 0.7s; }
+.sky-orb::before, .sky-orb::after { content: ""; inset: 0; border-radius: 50%; transition: opacity 0.5s; }
+.sky-orb::before { background: #ffe08a; box-shadow: 0 0 10px 2px #ffd36b; }
+.sky-orb::after { background: radial-gradient(circle at 34% 36%, #b9c4da 0 13%, transparent 15%), radial-gradient(circle at 66% 60%, #b9c4da 0 17%, transparent 19%), radial-gradient(circle at 58% 24%, #c3cde0 0 8%, transparent 10%), #eef2fb; box-shadow: 0 0 9px 1px rgb(200 214 255 / 0.6); opacity: 0; }
+.sky svg { left: 0; bottom: 0; width: 100%; height: auto; }
+.sky .town { fill: #33527c; transition: fill 0.6s; }
+.sky .lamps { fill: #ffc56b; opacity: 0; transition: opacity 0.3s 0.4s; }
+[data-lights="off"] .sky-night, [data-lights="off"] .sky-orb::after, [data-lights="off"] .sky .lamps { opacity: 1; }
+[data-lights="off"] .sky-orb::before { opacity: 0; }
+[data-lights="off"] .sky-orb { translate: 2.6rem 0; rotate: 200deg; }
+[data-lights="off"] .sky .town { fill: #070a18; }
+@media (hover: hover) {
+    .sky:hover .sky-orb { translate: 0.3rem 0; }
+    [data-lights="off"] .sky:hover .sky-orb { translate: 2.3rem 0; }
+}
 
-.switch { clip-path: polygon(0.4rem 0, 100% 0, 100% calc(100% - 0.4rem), calc(100% - 0.4rem) 100%, 0 100%, 0 0.4rem); }
+/* Over the street a quiet button is a piece of smoked glass, under either sky. */
+.on-street .btn-quiet { border-color: rgb(255 255 255 / 0.3); background: rgb(9 13 22 / 0.55); color: #f4f7fb; backdrop-filter: blur(10px); }
+.on-street :focus-visible { outline-color: #fff; }
+
+.switch { border-radius: 0.3rem; }
 
 /* Labels, not text. */
 header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none; user-select: none; }
 
-/* Back to top: an octagon, like the bowl of the D. The rim keeps it visible on every project's colour. */
+/* Back to top. The rim keeps it visible on every project's colour. */
 .to-top {
     position: fixed;
     right: clamp(1rem, 2vw, 2rem);
@@ -260,9 +244,11 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     z-index: 30;
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    isolation: isolate;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 0.3rem;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wall) 45%, transparent);
     color: var(--wall);
     cursor: pointer;
     visibility: hidden;
@@ -271,24 +257,15 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     transition: opacity 0.2s, translate 0.2s, visibility 0.2s;
 }
 .to-top-shown { visibility: visible; opacity: 1; translate: 0 0; }
-.to-top::before, .to-top::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--ink);
-    clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
-}
-.to-top::after { inset: -2px; z-index: -2; background: color-mix(in srgb, var(--wall) 45%, transparent); }
 /* Two arrows that take turns, like the bulbs on a roadside sign. */
 @media (hover: hover) {
     .to-top:hover path { animation: frames 0.5s steps(1) infinite; }
     .to-top:hover path:first-child { animation-delay: -0.25s; }
 }
 
-.lights-on-label { display: none; }
-[data-lights="off"] .lights-on-label { display: inline; }
-[data-lights="off"] .lights-off-label { display: none; }
+.to-day { display: none; }
+[data-lights="off"] .to-day { display: inline; }
+[data-lights="off"] .to-night { display: none; }
 
 /* Screenshots ship in both themes; only the visible one is downloaded. */
 .shot-night { display: none; }
@@ -307,11 +284,13 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 }
 .faq[open]::details-content { height: auto; }
 
-/* ── The wall ─────────────────────────────────────────────────────────── */
+/* ── The street ───────────────────────────────────────────────────────── */
 
 .wall {
     position: relative;
     display: flex;
+    /* Tall enough that the photo stays clear of the headline. */
+    min-height: max(100svh, 200vw);
     flex-direction: column;
     overflow: hidden;
     isolation: isolate;
@@ -321,245 +300,228 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 }
 .wall h1 { -webkit-user-select: text; user-select: text; }
 
-/* The dragon logo: painted faintly on the wall, its tubes over the paint, and the sign over its lettering. */
-.perch {
-    /* Phones: as wide as the logo’s frame allows, tucked up under the photo. */
-    --sign-w: 77vw;
-    position: relative;
-    width: var(--sign-w);
-    margin: calc(var(--sign-w) * 0.41) auto 0;
-}
-.logo {
-    position: absolute;
-    z-index: -1;
-    left: -43.033%;
-    top: -246.536%;
-    width: 185.268%;
-    height: 374.579%;
-    pointer-events: none;
-}
-.logo > * { position: absolute; inset: 0; }
-.dragon {
-    background: var(--dragon);
-    opacity: 0.15;
-    mask: url("/skdrh-dragon.svg") center / 100% 100% no-repeat;
-}
-[data-lights="off"] .dragon { opacity: 0.07; }
-
-/* The metal behind the letters, from scripts/bake-plate.mjs, with three status lights next to its vents. */
-.logo .plate { inset: 58.289% auto auto 16.343%; width: 67.722%; height: 41.711%; background: url("/plate-day.webp") 0 0 / 100% 100% no-repeat; }
-[data-lights="off"] .plate { background-image: url("/plate-night.webp"); }
-.plate i { --led: #ffb347; position: absolute; left: 22.4%; top: 87.4%; width: 0.62%; aspect-ratio: 1; border-radius: 50%; background: #2a3145; }
-.plate i:nth-child(2) { --led: #58e0ff; left: 23.7%; }
-.plate i:nth-child(3) { --led: #ff5c9c; left: 25%; }
-[data-lights="off"] .plate i { background: var(--led); box-shadow: 0 0 5px 1px var(--led); }
-
-/* Lights on: clear glass. Lights off: gas. The places come from scripts/bake-neon.mjs. */
-.logo .glass { inset: -2.139% 0 auto; height: 104.278%; background: url("/neon-glass.webp") 0 0 / 100% 100% no-repeat; }
-.circuit, .eye { display: none; }
-[data-lights="off"] .glass { display: none; }
-[data-lights="off"] :is(.circuit, .eye) { display: block; }
-.circuit span { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
-.logo .circuit-left { inset: -6.283% auto auto -3.064%; width: 51.532%; height: 72.861%; transform-origin: 81% 66%; }
-.logo .circuit-right { inset: -8.021% auto auto 50.868%; width: 52.196%; height: 74.465%; transform-origin: 18% 67%; }
-.logo .circuit-body { inset: -2.139% auto auto 35.393%; width: 26.711%; height: 70.321%; }
-.logo .circuit-plaque { inset: 50.401% auto auto 13.534%; width: 73.085%; height: 57.62%; }
-.circuit-left span { background-image: url("/neon-left.webp"); }
-.circuit-right span { background-image: url("/neon-right.webp"); }
-.circuit-body span { background-image: url("/neon-body.webp"); }
-.circuit-plaque span { background-image: url("/neon-plaque.webp"); }
-/* The eye burns: 32 frames in a row behind a window, from scripts/bake-fire.mjs. */
-.logo .eye { inset: 9.358% auto auto 44.74%; width: 7.354%; height: 18.182%; overflow: hidden; transform-origin: 38% 73.5%; scale: 0.74; }
-.eye span { display: block; width: 3200%; height: 100%; background: url("/neon-fire.webp") 0 0 / 100% 100% no-repeat; }
-@keyframes burn { to { transform: translateX(-100%); } }
-
-/* A scrap of the same metal on two chains, bolted to the plate just above its edge. Sizes are in components/wall.tsx; the font size scales it all. */
-.tag { font-size: 0.72rem; position: absolute; z-index: 1; right: -4%; top: calc(128% - var(--bolt) - 0.5em); }
-.hang { position: absolute; inset: 0; touch-action: none; }
-.board {
+/*
+ * The street is a picture that always covers the wall: `--fit` is its width, and
+ * `--at-x` and `--at-y` say which part stays when the rest is cropped. It is laid
+ * twice: `.city` is what you see, `.stage` is the same frame in front of it, for
+ * the things you can touch. The places in it, in percent, come from SIGN, HI and
+ * PIER in scripts/city/scene.py. There are two pictures: upright and wide.
+ */
+.city, .stage {
+    --picture: 1080 / 2200;
+    --at-x: 0.5;
+    --at-y: 0.3;
     position: absolute;
     inset: 0;
-    background: url("/scrap-day.webp") 0 0 / 100% 100% no-repeat;
-    rotate: var(--tilt);
-}
-[data-lights="off"] .board { background-image: url("/scrap-night.webp"); }
-.chain { position: absolute; width: 0.625em; overflow: visible; pointer-events: none; fill: none; stroke: #a3afc2; stroke-width: 1.7; stroke-linecap: round; }
-.chain-edge { stroke: #1d2536; stroke-width: 3.6; }
-[data-lights="off"] .chain { stroke: #8f9ed2; }
-[data-lights="off"] .chain-edge { stroke: #0b1024; }
-.chain-whole { top: calc(var(--bolt) - 0.0625em); translate: -50%; transform-origin: 50% 0.0625em; }
-.shard { z-index: 1; top: calc(var(--bolt) + 0.94em); margin-left: -0.3125em; }
-.bolt { position: absolute; top: var(--bolt); width: 0.5em; height: 0.5em; translate: -50% -50%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #dfe6f0, #7c889c 45%, #2b3448); }
-[data-lights="off"] .bolt { background: radial-gradient(circle at 35% 30%, #a9b8f2, #4a588f 45%, #12182f); }
-/* The link left on each corner of the tag when the chains go. */
-.chain-left { left: 0.38em; top: 0.2em; }
-.chain-right { left: auto; right: 0.38em; }
-[data-snapped="false"] :is(.shard, .chain-left), [data-snapped="true"] .chain-whole > :not(:first-child) { visibility: hidden; }
-.scrawl { position: absolute; inset: 0.5em 1.05em; width: calc(100% - 2.1em); height: calc(100% - 0.95em); overflow: visible; }
-.scrawl path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-/* Black paint sprayed on first, so the letters read on any rust. */
-.scrawl .spray { stroke: #131a2c; stroke-width: 40; }
-.scrawl .scrawl-glass { stroke: #f3d9a4; stroke-width: 15; }
-.scrawl-lit { display: none; }
-[data-lights="off"] .scrawl .spray { stroke: #0a0d1d; }
-[data-lights="off"] .scrawl .scrawl-glass { stroke: #6b5a3c; }
-[data-lights="off"] [data-open="true"] .scrawl-lit { display: block; }
-.scrawl .scrawl-bloom { stroke: #ff9417; opacity: 0.3; }
-.scrawl .scrawl-gas { stroke: #ffb93d; stroke-width: 17; }
-.scrawl .scrawl-heart { stroke: #fff3d6; stroke-width: 9; }
-
-.sign {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    aspect-ratio: 4181 / 790;
+    overflow: hidden;
+    container-type: size;
     pointer-events: none;
 }
+.city { z-index: -2; background: #4a4258; }
+.stage { z-index: 10; }
+[data-lights="off"] .city { background: #07141b; }
+.street {
+    --fit: max(100cqw, 100cqh * var(--picture));
+    position: absolute;
+    left: calc((100cqw - var(--fit)) * var(--at-x));
+    top: calc((100cqh - var(--fit) / (var(--picture))) * var(--at-y));
+    width: var(--fit);
+    aspect-ratio: var(--picture);
+}
+.city :where(.street div, .street i) { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+.city .street-day { background-image: url("/city/phone-day.avif"); }
+.city .light-dark { background-image: url("/city/phone-dark.avif"); }
+.city .light-city { background-image: url("/city/phone-city.avif"); }
+.city .light-rose { background-image: url("/city/phone-rose.avif"); }
+.city .light-blue { background-image: url("/city/phone-blue.avif"); }
+.street-night { isolation: isolate; }
+.street-night i:not(.light-dark) { mix-blend-mode: plus-lighter; }
+/* Only the sky you see is downloaded, until the page is quiet. */
+.city .street > div { transition: opacity 1.4s cubic-bezier(0.5, 0, 0.3, 1); }
+.city:not(.city-ready) .street-night, [data-lights="off"] .city:not(.city-ready) .street-day { display: none; }
+[data-lights="off"] .city:not(.city-ready) .street-night { display: block; }
+:root:not([data-lights="off"]) .street-night, [data-lights="off"] .street-day { opacity: 0; }
+
+/* The words stand on the road, which is dark under either sky. */
+.words { --ink: #f4f7fb; --ground: #10181f; position: relative; z-index: 5; color: var(--ink); }
+.words .btn { z-index: 20; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(16 14 30 / 0.88), rgb(16 14 30 / 0.62) 16%, transparent 34%); }
+[data-lights="off"] .shade { background: linear-gradient(to top, rgb(3 11 15 / 0.86), rgb(3 11 15 / 0.55) 17%, transparent 36%); }
+
+/* Film grain, over the picture and under the words. */
+.city::after { content: ""; position: absolute; inset: 0; background: url("/city/grain.webp") 0 0 / 128px; opacity: 0.055; }
+
+/* The minute in between: the low sun paints the street before it goes. */
+.dusk { position: absolute; inset: 0; opacity: 0; mix-blend-mode: multiply; background: linear-gradient(#8f7cc4, #f08f95 34%, #ffb070 60%, #b0707c); }
+
+/*
+ * Rain, only at night: one tile that repeats, moved by its own size. It lies on top of
+ * everything that stands still, so the browser can keep all of that as one flat picture.
+ */
+.rain { display: none; position: absolute; z-index: 1; inset: -512px 0 0; background: url("/city/rain.webp") 0 0 / 512px 512px; opacity: 0.3; }
+.rain-near { background-size: 860px 860px; inset: -860px 0 0; opacity: 0.2; }
+[data-lights="off"] .city:not(.city-calm) .rain { display: block; }
+@keyframes fall { to { transform: translate3d(0, var(--tile), 0); } }
+
+/*
+ * The sign. The box is the whole logo; the letters sit in it the way they do in
+ * the logo itself, 1958 by 748 with 0.252774 of it to a unit of data/glyphs.ts.
+ */
+.sign { position: absolute; left: 3%; top: 12.5%; width: 94%; aspect-ratio: 1958 / 748; }
 .letter {
     position: absolute;
-    left: calc(var(--x) / 4181 * 100%);
-    top: calc(var(--y) / 790 * 100%);
-    width: calc(var(--w) / 4181 * 100%);
+    left: calc((454.8 + var(--x) * 0.252774) / 1958 * 100%);
+    top: calc((492.3 + var(--y) * 0.252774) / 748 * 100%);
+    width: calc(var(--w) * 0.252774 / 1958 * 100%);
     aspect-ratio: var(--w) / var(--h);
-    /* On the box, because browsers ignore it on shapes inside an SVG. */
+    pointer-events: auto;
+    cursor: grab;
     touch-action: none;
 }
-.letter svg { display: block; width: 100%; height: auto; overflow: visible; }
-/* These reach past the letter on the wall, up and left, to where its face is. */
-.letter > :is(.face, .fault, .ghost, .slice) { width: calc((var(--w) + var(--dx)) / var(--w) * 100%); }
-.letter > :is(.face, .fault, .ghost, .slice, .shine) { left: calc(var(--dx) / var(--w) * -100%); margin-top: calc(var(--dy) / var(--w) * -100%); }
-.letter .defs { position: absolute; width: 0; height: 0; }
-/* Lit from the top left: a side turned to the floor is darkest. The stroke hides the seams. */
-.side { fill: color-mix(in srgb, var(--side) var(--floor), var(--side-lit)); stroke: color-mix(in srgb, var(--side) var(--floor), var(--side-lit)); stroke-width: 3; stroke-linejoin: round; }
-/* The trough: a dark wall at the top and left, where the rim hides the light, and the floor below. */
-.trough { fill: var(--trough); }
-.floor { fill: var(--floor-of); }
-.rim, .edge, .wire, .rod, .bloom, .clamp, .clamp-shine { fill: none; }
-.rim { stroke: var(--metal); stroke-width: 44; }
-.edge { stroke: var(--rim); stroke-width: 7; stroke-linejoin: round; }
-/* The rods. Unlit they are milky glass with a shadow under them. */
-.rod { stroke-linecap: round; stroke-width: 54; }
-.shade { stroke: #000; opacity: 0.35; }
-.pipe { stroke: var(--glass); }
-.glint { stroke: #fff; stroke-width: 13; opacity: calc(0.75 - var(--lit) * 0.57); }
-.wire { stroke: #05081c; stroke-width: 9; }
-.clamp { stroke: #0a1022; stroke-width: 66; }
-.clamp-shine { stroke: #4b5c8a; stroke-width: 66; }
-/* Lit or not goes by variable: the torn copies are <use>, and only what is inherited reaches those. */
-.fault { display: none; }
-[data-lights="off"] .fault { display: block; }
-.bloom { stroke: #4a6dff; stroke-linecap: round; stroke-linejoin: round; opacity: calc(var(--lit) * 0.16); }
-.gas { stroke: #a9c4ff; stroke-width: 60; opacity: var(--lit); }
-.heart { stroke: #f8fbff; stroke-width: 42; opacity: var(--lit); }
-.letter .face path {
-    transition: fill 0.35s, stroke 0.35s;
-    pointer-events: visiblePainted;
-    cursor: grab;
-}
 .dragging, .dragging * { cursor: grabbing !important; user-select: none; }
-
-/* Lights off: neon. The glow is a picture, because a live blur is too slow for cheap phones. */
-.letter > :is(.glow, .face, .fault, .ghost, .slice, .shine) { position: absolute; top: 0; }
-.letter > :is(.glow, .fault, .ghost, .slice, .shine) { pointer-events: none; }
-.glow { display: none; }
-[data-lights="off"] .glow {
-    display: block;
-    z-index: -1; /* Behind every letter, not only its own. */
-    left: calc(-450 / var(--w) * 100%);
-    width: calc(1777 / var(--w) * 100%);
-    margin-top: calc(-450 / var(--w) * 100%);
-    aspect-ratio: 1777 / 1685;
-    will-change: transform; /* Its own layer, so a tear never redraws it. */
-    background: url("/skdrh-glow.webp") calc(var(--i) * 25%) 0 / 500% 100%;
+/* Each letter with room for its glow, five in a row. scripts/city/finish.mjs has the same sizes. */
+.face {
+    position: absolute;
+    left: calc(-350 / var(--w) * 100%);
+    top: calc(-350 / var(--h) * 100%);
+    width: calc(1577 / var(--w) * 100%);
+    aspect-ratio: 1577 / 1485;
+    pointer-events: none;
+    background: var(--sheet) calc(var(--i) * 25%) 0 / 500% 100% no-repeat;
 }
+.off { --sheet: url("/city/phone-letters-off.avif"); }
+.day { --sheet: url("/city/phone-letters-day.avif"); transition: opacity 1.4s cubic-bezier(0.5, 0, 0.3, 1); }
+.lit { --sheet: url("/city/phone-letters-lit.avif"); }
+/* The same as the street: the other sky waits until the page is quiet. */
+.city:not(.city-ready) + .stage .off, [data-lights="off"] .city:not(.city-ready) + .stage .day, .lit { display: none; }
+[data-lights="off"] .stage :is(.off, .lit) { display: block; }
+[data-lights="off"] .day { opacity: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-    /*
-     * Power on: the sign hangs there dark, then the frame catches, then letter
-     * after letter, the bad rods a moment later, and last the dragon and its eye.
-     */
-    [data-lights="off"] :is(.light, .glow) { animation: ignite 0.9s steps(1) calc(0.6s + var(--i) * 0.26s) backwards; }
-    [data-lights="off"] .fault { animation: ignite 1.3s steps(1) calc(1s + var(--i) * 0.3s) backwards; }
-    [data-lights="off"] .circuit span { animation: ignite 0.7s steps(1) 0.25s backwards; }
-    [data-lights="off"] .circuit-body span { animation: ignite 0.9s steps(1) 2.1s backwards; }
-    [data-lights="off"] .circuit-left span { animation: ignite 0.9s steps(1) 2.45s backwards; }
-    [data-lights="off"] .circuit-right span { animation: ignite 1s steps(1) 2.6s backwards; }
-    [data-lights="off"] .eye { animation: appear 0.25s 3.5s backwards; }
-    [data-lights="off"] .eye span { animation: burn 1.9s steps(32) infinite; }
-    [data-lights="off"] .plate i { animation: blip 2.8s steps(1) infinite; }
-    [data-lights="off"] .plate i:nth-child(2) { animation: blip 1.7s steps(1) 0.4s infinite; }
-    [data-lights="off"] .plate i:nth-child(3) { animation: none; }
-    [data-lights="off"] .scrawl-lit { animation: ignite 0.8s steps(1) 3.2s backwards; }
-    /* One of its letters never got better. */
-    [data-lights="off"] .scrawl-bad { animation: ignite 1.1s steps(1) 3.6s backwards, sputter 6.5s steps(1) 5s infinite; }
-    /* It doesn't like the sign being knocked out from under it. */
-    [data-lights="off"] [data-fallen="true"] .circuit-left { animation: flap 0.42s steps(1) 4; }
-    [data-lights="off"] [data-fallen="true"] .circuit-right { --way: -1; animation: flap 0.42s steps(1) 4; }
-}
-/* Hidden until lib/glitch.ts moves them. */
-.letter :is(.ghost, .slice, .shine) { opacity: 0; }
-.ghost-cyan { fill: #4d86f0; }
-.ghost-pink { fill: #e2776a; }
-[data-lights="off"] .ghost-cyan { fill: #6fdcff; }
-[data-lights="off"] .ghost-pink { fill: #e07ac4; }
-/* Lights on: a band of sun. The window slides one way, the letter inside it the other. */
-.letter .shine { width: calc(300 / var(--w) * 100%); height: 100%; overflow: hidden; transform-origin: 0 0; }
-.shine svg { width: calc(var(--w) / 300 * 100%); transform-origin: 0 0; fill: rgb(205 224 255 / 0.42); }
-[data-lights="off"] .shine { display: none; }
-@keyframes flap { 0% { transform: rotate(calc(var(--way, 1) * 8deg)); } 50% { transform: rotate(calc(var(--way, 1) * -5deg)); } }
-@keyframes sputter { 0% { opacity: 1; } 40% { opacity: 0.2; } 43% { opacity: 1; } 47% { opacity: 0; } 58% { opacity: 0.7; } 61% { opacity: 0.1; } 64% { opacity: 1; } }
-@keyframes blip { 0% { opacity: 1; } 62% { opacity: 0.15; } }
-@keyframes ignite { 0% { opacity: 0; } 14% { opacity: 0.55; } 19% { opacity: 0; } 42% { opacity: 0.85; } 49% { opacity: 0.12; } 74% { opacity: 1; } 82% { opacity: 0.6; } 88% { opacity: 1; } }
+/* The eye burns: 32 frames in a row behind a window, from scripts/bake-fire.mjs. */
+.eye { position: absolute; left: 45.242%; top: 15.731%; width: 6.651%; height: 3.084%; overflow: hidden; transform-origin: 38% 73.5%; scale: 0.74; }
+.eye span { display: block; width: 3200%; height: 100%; background: 0 0 / 100% 100% no-repeat; }
+/* Eyes can wait. The street goes first. */
+.city-ready + .stage .eye span { background-image: url("/neon-fire.webp"); }
+@keyframes burn { to { transform: translateX(-100%); } }
 
-@media (min-width: 45rem) {
-    /* Phones take only the height they need; wider screens leave the letters room to fall. */
-    .wall { min-height: 38rem; }
-    .perch { --sign-w: calc(var(--content) * 0.44); margin: calc(var(--sign-w) * 0.4 + 3rem) 0 0 calc(var(--sign-w) * 0.25); }
-}
+/* The little sign under it goes to the Say hi section. Pointed at, its tubes run hot. */
+.hi { position: absolute; left: 37.769%; top: 31.695%; width: 24.554%; height: 3.205%; pointer-events: auto; }
+.hi::before { content: ""; position: absolute; inset: -40% -12%; background: radial-gradient(closest-side, rgb(255 90 170 / 0.5), transparent); opacity: 0; transition: opacity 0.2s; }
+/* Room for a thumb. */
+.hi::after { content: ""; position: absolute; inset: -0.2rem -0.6rem -0.8rem; }
+.hi:is(:hover, :focus-visible)::before { opacity: 1; }
+.hi:focus-visible { outline-color: #fff; }
 
-@media (min-width: 64rem) {
-    .wall { min-height: clamp(40rem, 100svh, 52rem); }
-}
-
-/* A print held up with tape. It gets slapped on once, lifts when touched, and stays where it is put. */
-.sticker { touch-action: none; cursor: grab; }
+/*
+ * The photo, in a thin steel frame (scripts/city/frame.py) that sticks to the
+ * wall wherever it is put. Everything in it is in hundredths of its width, and
+ * the frame's picture has 6 of them to spare on every side.
+ */
+.sticker { position: absolute; left: 68.4%; top: 45.6%; width: 25%; pointer-events: auto; touch-action: none; cursor: grab; }
 .print {
     position: relative;
     display: block;
-    padding: var(--edge) var(--edge) 0;
-    background: var(--card);
-    --edge: clamp(7px, 0.75vw, 12px);
+    aspect-ratio: 100 / 119;
+    container-type: inline-size;
     pointer-events: none;
-    rotate: 5deg;
-    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+    rotate: 2deg;
+    filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.5));
     transition: scale 0.2s, rotate 0.2s, filter 0.2s;
     animation: slap 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s backwards;
 }
+.print img { position: absolute; left: 3%; top: calc(3% * 100 / 119); width: 94%; }
+/* The glass over it: a pane of light across the corner, and lines too fine to count. */
+.print::before {
+    content: "";
+    position: absolute;
+    left: 3%;
+    right: 3%;
+    top: calc(3% * 100 / 119);
+    aspect-ratio: 1;
+    z-index: 1;
+    background:
+        linear-gradient(118deg, rgb(255 255 255 / 0.17) 22%, rgb(255 255 255 / 0.05) 22.4% 33%, transparent 33.4%),
+        repeating-linear-gradient(rgb(6 8 20 / 0.17) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 6cqw rgb(4 6 16 / 0.7);
+}
+.print::after { content: ""; position: absolute; z-index: 2; inset: calc(-6% * 100 / 119) -6%; background: url("/city/frame.webp") 0 0 / 100% 100% no-repeat; }
+/* Cut into the plate and lit from behind. The letters have their corners off, like the ones on the sign. */
+.caption {
+    position: absolute;
+    z-index: 3;
+    inset: 82.6% 0 1.6%;
+    display: grid;
+    place-content: center;
+    color: #ffe3ee;
+    font: 600 9.4cqw / 1 var(--font-plate), sans-serif;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 1.2cqw #ff4f98, 0 0 4.5cqw rgb(255 60 140 / 0.8);
+    white-space: nowrap;
+}
 @keyframes slap { from { scale: 1.5; rotate: -12deg; opacity: 0; } }
 @media (hover: hover) {
-    .sticker:hover .print { rotate: 2deg; scale: 1.03; filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.3)); }
+    .sticker:hover .print { rotate: 0.5deg; scale: 1.03; filter: drop-shadow(0 10px 9px rgb(0 0 0 / 0.5)); }
 }
-.caption {
-    display: block;
-    padding-block: 0.1em 0.25em;
-    color: var(--pen);
-    font: 700 clamp(1.6rem, 2.3vw, 2.4rem) / 1.15 var(--font-caveat), cursive;
-    text-align: center;
-    rotate: -2deg;
-}
-.tape {
-    position: absolute;
-    left: 31%;
-    top: -5.5%;
-    width: 38%;
-    rotate: -3deg;
-    opacity: 0.86;
-}
-[data-lights="off"] .tape { opacity: 0.72; }
 .sticker.lifted { z-index: 15; }
-.sticker.lifted .print { rotate: -3deg; scale: 1.08; filter: drop-shadow(0 18px 14px rgb(0 0 0 / 0.35)); }
+.sticker.lifted .print { rotate: -3deg; scale: 1.08; filter: drop-shadow(0 20px 15px rgb(0 0 0 / 0.5)); }
 
 .settling { transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1); }
+
+/* Two thirds of a tablet held upright. */
+@media (min-width: 45rem) { .wall { min-height: max(100svh, 138vw); } }
+
+@media (min-aspect-ratio: 11/10) {
+    /* The words are on the left, so the wall on the right keeps its light. */
+    .shade { mask: linear-gradient(to right, #000 58%, transparent 80%); }
+    .wall { min-height: clamp(min(36rem, 56.25vw), 100svh - 1.5rem, 57vw); }
+    .city, .stage { --picture: 2560 / 1440; --at-x: 0.5; --at-y: 0.3; }
+    .city .street-day { background-image: url("/city/desk-day.avif"); }
+    .city .light-dark { background-image: url("/city/desk-dark.avif"); }
+    .city .light-city { background-image: url("/city/desk-city.avif"); }
+    .city .light-rose { background-image: url("/city/desk-rose.avif"); }
+    .city .light-blue { background-image: url("/city/desk-blue.avif"); }
+    @media (max-width: 100rem) and (max-resolution: 1.1dppx) {
+        .city .street-day { background-image: url("/city/desk-day-small.avif"); }
+        .city .light-dark { background-image: url("/city/desk-dark-small.avif"); }
+        .city .light-city { background-image: url("/city/desk-city-small.avif"); }
+        .city .light-rose { background-image: url("/city/desk-rose-small.avif"); }
+        .city .light-blue { background-image: url("/city/desk-blue-small.avif"); }
+    }
+    .sign { left: 2.8%; top: 15.5%; width: 49%; }
+    .off { --sheet: url("/city/desk-letters-off.avif"); }
+    .day { --sheet: url("/city/desk-letters-day.avif"); }
+    .lit { --sheet: url("/city/desk-letters-lit.avif"); }
+    .eye { left: 25.439%; top: 20.029%; width: 3.492%; height: 5.863%; }
+    .hi { left: 25.024%; top: 49.924%; width: 13.877%; height: 6.28%; }
+    .sticker { left: 84.5%; top: 24%; width: 14.2%; }
+}
+
+@keyframes dusk { 35%, 55% { opacity: 1; } }
+@keyframes ignite { 0% { opacity: 0; } 14% { opacity: 0.55; } 19% { opacity: 0; } 42% { opacity: 0.85; } 49% { opacity: 0.12; } 74% { opacity: 1; } 82% { opacity: 0.6; } 88% { opacity: 1; } }
+/* A tube with a loose wire. Never the whole picture, and never deep, so it is safe to look at. */
+@keyframes loose { 0%, 91%, 93.4%, 96%, 100% { opacity: 1; } 92% { opacity: 0.25; } 92.6% { opacity: 0.8; } 94.4% { opacity: 0.4; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Thirty steps a second, both in step: looks like film, and costs half. */
+    .city:not(.city-away) .rain { --tile: 512px; animation: fall 0.66s steps(20) infinite; }
+    .city:not(.city-away) .rain-near { --tile: 860px; }
+    /*
+     * Power on: the street first. The sign hangs there dark, then its frame
+     * catches, letter after letter, and last the dragon and its eye. Each one
+     * lights the road as it comes. `--wait` is the time the sun needs to go down
+     * when someone flips the switch.
+     */
+    [data-turned] { --wait: 0.9s; }
+    [data-turned="off"] .dusk { animation: dusk 1.7s ease-in-out; }
+    [data-turned="on"] .dusk { animation: dusk 1.2s ease-in-out; }
+    [data-lights="off"] .light-city { animation: ignite 0.8s steps(1) calc(var(--wait) + 0.1s) backwards; }
+    [data-lights="off"] .light-blue { animation: ignite 1.1s steps(1) calc(var(--wait) + 0.7s) backwards; }
+    [data-lights="off"] .light-rose { animation: ignite 1s steps(1) calc(var(--wait) + 2.1s) backwards; }
+    [data-lights="off"] .lit { animation: ignite 0.9s steps(1) calc(var(--wait) + 0.7s + var(--i) * 0.24s) backwards; }
+    [data-lights="off"] .letter-r .lit { animation: ignite 1.4s steps(1) calc(var(--wait) + 1.5s) backwards, loose 9s steps(1) 5s infinite; }
+    [data-lights="off"] .eye { animation: appear 0.25s calc(var(--wait) + 3s) backwards; }
+    .eye span { animation: burn 1.9s steps(32) infinite; }
+}
 
 /* ── Bands ────────────────────────────────────────────────────────────── */
 

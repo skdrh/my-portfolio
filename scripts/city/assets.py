@@ -1,0 +1,61 @@
+"""
+Fetches the scanned surfaces the city is made of. All of them
+come from polyhaven.com and are CC0: free for anything, no credit needed.
+
+    python scripts/city/assets.py <work>
+"""
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+WORK = sys.argv[1]
+MODELS = {"exterior_aircon_unit": "2k"}
+SURFACES = ["concrete_slab_wall", "dirty_concrete", "concrete_floor_worn_001", "worn_asphalt"]
+AGENT = {"User-Agent": "scene-bake/1.0"}
+
+
+def get(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60).read()
+
+
+def info(name):
+    return json.loads(get(f"https://api.polyhaven.com/files/{name}"))
+
+
+def fetch(job):
+    path, url, md5 = job
+    if os.path.exists(path) and hashlib.md5(open(path, "rb").read()).hexdigest() == md5:
+        return 0
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for _ in range(4):
+        data = get(url)
+        if hashlib.md5(data).hexdigest() == md5:
+            open(path, "wb").write(data)
+            return len(data)
+    raise SystemExit(f"bad checksum: {url}")
+
+
+def model(item):
+    name, size = item
+    main = info(name)["gltf"][size]["gltf"]
+    root = os.path.join(WORK, "models", name)
+    jobs = [(os.path.join(root, f"{name}.gltf"), main["url"], main["md5"])]
+    return jobs + [(os.path.join(root, *k.split("/")), v["url"], v["md5"]) for k, v in main["include"].items()]
+
+
+def surface(name):
+    files = info(name)
+    root = os.path.join(WORK, "surfaces")
+    picks = {"color": files["Diffuse"], "rough": files["Rough"], "normal": files["nor_gl"]}
+    return [(os.path.join(root, f"{name}-{k}.jpg"), v["2k"]["jpg"]["url"], v["2k"]["jpg"]["md5"]) for k, v in picks.items()]
+
+
+with ThreadPoolExecutor(12) as pool:
+    jobs = [j for part in pool.map(model, MODELS.items()) for j in part] + [j for part in pool.map(surface, SURFACES) for j in part]
+    got = sum(pool.map(fetch, jobs))
+    sizes = json.loads(get("https://api.polyhaven.com/assets?t=textures"))
+json.dump({n: sizes[n]["dimensions"][0] / 1000 for n in SURFACES}, open(os.path.join(WORK, "surfaces", "sizes.json"), "w"))
+print(f"{len(jobs)} files, {got / 1e6:.0f} MB fetched")
