@@ -1,9 +1,11 @@
 export const STORY = [
-    "I started in 2017 as a graphic designer in the UAE, making logos, 3D signage and brand identities. That is where my eye for type and spacing comes from, and why the sign on the front page comes apart.",
-    "By 2018 the thing I handed over was code: Python scripts, Django APIs, websites. Since then I’ve built products end to end, on my own and with teams, and in 2025 I founded dragondevs.",
+    "I was learning this long before anyone paid me for it. In 2014 I was studying networking and graphic design.",
+    "In 2017 I went to work as a graphic designer in the UAE, making logos, 3D signage and brand identities. That is where my eye for type and spacing comes from, and why the sign on the front page comes apart.",
+    "By 2018 the thing I handed over was code: Python scripts, Django APIs, websites. In 2019 I studied cyber security as well, and that’s why the software I build is secure as well as scalable.",
+    "Since then I’ve built products end to end, on my own and with teams, and in 2025 I founded dragondevs.",
 ];
 
-export const JOBS: {when: string; what: string; where: string; note: string}[] = [
+export const JOBS: {when: string; what: string; where?: string; note: string}[] = [
     {
         when: "2025 to now",
         what: "Founder and principal engineer",
@@ -29,6 +31,11 @@ export const JOBS: {when: string; what: string; where: string; note: string}[] =
         note: "Three years of projects picked for what they would teach, not what they would pay.",
     },
     {
+        when: "2019",
+        what: "Student",
+        note: "Cyber security, alongside the freelance work. It’s why I build software to be secure from the start.",
+    },
+    {
         when: "2018 to 2020",
         what: "Freelance developer and designer",
         where: "Jacolink, UAE",
@@ -40,6 +47,11 @@ export const JOBS: {when: string; what: string; where: string; note: string}[] =
         where: "Leader Sign, UAE",
         note: "Logos, 3D signage and brand identities.",
     },
+    {
+        when: "2014",
+        what: "Student",
+        note: "Networking and graphic design. This is where it began.",
+    },
 ];
 
 export const RULES: {rule: string; why: string}[] = [
@@ -48,11 +60,31 @@ export const RULES: {rule: string; why: string}[] = [
     {rule: "Build to scale.", why: "Today’s MVP is tomorrow’s production system, so I build it like one."},
 ];
 
+/** What I do when nobody is asking me to. */
+export const CURIOSITY: {what: string; how: string}[] = [
+    {what: "Taking software apart.", how: "Browser engines, V8, webpack. I reverse engineer the best systems I can find and use what I learn."},
+    {what: "Reading history.", how: "One chapter at a time. I prefer what’s real to fiction."},
+    {what: "Football and martial arts.", how: "The best way to get me off a screen."},
+    {what: "Learning new skills.", how: "Always with deep research first."},
+];
+
+export const QUOTE = {text: "Simplicity is the key to brilliance.", who: "Bruce Lee"};
+
+/** The people who shaped how I think, history first. */
+export const TEACHERS: {who: string[]; why: string}[] = [
+    {who: ["Khalid bin Walid (RA)", "Umar Farooq (RA)", "Mehmed II, the Conqueror"], why: "The people in history who inspire me most."},
+    {who: ["Bruce Lee"], why: "The philosopher as much as the martial artist."},
+    {who: ["Chris Do"], why: "I found him while studying brand identity. He made me believe I can be anything I want to be."},
+    {who: ["Marc Lou"], why: "Builds small products, ships them fast and does it all in public."},
+    {who: ["Elon Musk"], why: "Nearly went bankrupt more than once. Never gave up on what he loves."},
+];
+
 export const TOOLS: {job: string; items: string}[] = [
-    {job: "Frontend", items: "TypeScript, Next.js, React, Zustand, Tailwind CSS, shadcn/ui, Framer Motion"},
-    {job: "Backend", items: "Node.js, Express, tRPC, GraphQL, Better Auth, Python, Django"},
+    {job: "Favourite languages", items: "Rust, Python, TypeScript"},
+    {job: "Frontend", items: "Next.js, React, Zustand, Tailwind CSS, shadcn/ui, Framer Motion"},
+    {job: "Backend", items: "Node.js, Express, tRPC, GraphQL, Better Auth, Django"},
     {job: "Data", items: "PostgreSQL, SQLite, MongoDB, MySQL, Drizzle, Prisma, Mongoose"},
-    {job: "Desktop and mobile", items: "Tauri, Rust, Flutter, Dart"},
+    {job: "Desktop and mobile", items: "React Native, Flutter, Electron"},
     {job: "Shipping and design", items: "Docker, Nginx, Linux, GitHub Actions, Vercel, Figma"},
     {job: "AI", items: "OpenAI, Claude, Gemini, Ollama, Vercel AI SDK, MCP, Hugging Face"},
 ];

@@ -1,4 +1,4 @@
-import {FAQS, JOBS, STORY, TOOLS} from "@/data/about";
+import {CURIOSITY, FAQS, JOBS, QUOTE, STORY, TEACHERS, TOOLS} from "@/data/about";
 import {PROJECTS} from "@/data/projects";
 import {EARLIER, LINKS, SITE} from "@/data/site";
 
@@ -20,7 +20,14 @@ export function GET() {
         ...EARLIER.map((e) => `- ${e.name}: ${e.line}${(e.source ?? []).map((s) => ` ${s.href}`).join("")}`),
         "",
         "## Experience",
-        ...JOBS.map((j) => `- ${j.when}: ${j.what}, ${j.where}. ${j.note}`),
+        ...JOBS.map((j) => `- ${j.when}: ${[j.what, j.where].filter(Boolean).join(", ")}. ${j.note}`),
+        "",
+        "## For fun",
+        ...CURIOSITY.map((c) => `- ${c.what} ${c.how}`),
+        "",
+        "## Learns from",
+        ...TEACHERS.map((t) => `- ${t.who.join(", ")}: ${t.why}`),
+        `- Favourite quote: “${QUOTE.text}” (${QUOTE.who})`,
         "",
         "## Tools",
         ...TOOLS.map((t) => `- ${t.job}: ${t.items}`),

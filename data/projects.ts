@@ -55,7 +55,7 @@ export const PROJECTS: Project[] = [
         what: "My own product",
         when: "2025, ongoing",
         status: "Live and shipping regularly",
-        stack: "Tauri, Rust, React, TypeScript, SQLite, Drizzle",
+        stack: "Rust, React, TypeScript, SQLite, Drizzle",
         link: {href: "https://bizstock.net", label: "bizstock.net"},
         caseStudy: "https://dragondevs.co/case-studies/bizstock-inventory-pos-app",
         toyTitle: "Run a business for a minute",
