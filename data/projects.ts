@@ -98,9 +98,12 @@ export const PROJECTS: Project[] = [
             {
                 kind: "phones",
                 shots: [
+                    phone("/work/bizstock/phone-dashboard", "The Bizstock dashboard on a phone, with revenue, sales and money owed"),
+                    phone("/work/bizstock/phone-assistant", "The Bizstock assistant on a phone, answering a question about best sellers"),
                     phone("/work/bizstock/phone-till", "Billing on the Bizstock Android app, a six-line cart ready for cash, card or e-wallet"),
                     phone("/work/bizstock/phone-stock", "Stock levels in the Bizstock Android app, with low stock flagged"),
                     phone("/work/bizstock/phone-ledger", "One customer’s ledger in the Bizstock Android app, with the outstanding balance"),
+                    phone("/work/bizstock/phone-invoice", "A sale invoice in the Bizstock Android app, ready to print or share"),
                 ],
             },
             {
@@ -112,6 +115,8 @@ export const PROJECTS: Project[] = [
                 ],
             },
             desk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance", 2560, 1360),
+            desk("/work/bizstock/stock", "Stock levels in Bizstock, with batches, minimum levels and an item close to expiry", 2560, 1360),
+            desk("/work/bizstock/invoices", "Sales invoices in Bizstock, each marked paid, part paid or unpaid", 2560, 1360),
         ],
     },
     {
