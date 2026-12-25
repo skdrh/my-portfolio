@@ -65,7 +65,7 @@ export default async function Work({params}: PageProps<"/work/[slug]">) {
                 <Header closing={type} />
                 <main className="gutter pb-24 pt-8 md:pb-36 md:pt-14">
                     <ViewTransition name={`name-${project.slug}`} share={{[type]: "name", default: "none"}} default="none">
-                        <h1 className="w-fit text-title text-[clamp(4rem,17vw,14rem)] font-extrabold leading-[0.88] tracking-[-0.05em]">
+                        <h1 className="w-fit text-title text-[clamp(min(4rem,(100vw-2.5rem)/4.65),17vw,14rem)] font-extrabold leading-[0.88] tracking-[-0.05em]">
                             {project.name}
                         </h1>
                     </ViewTransition>

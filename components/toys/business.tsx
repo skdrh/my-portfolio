@@ -108,7 +108,7 @@ export function Business() {
                             setTrade(t);
                             setEntries([]);
                         }}
-                        className={`min-h-11 cursor-pointer rounded-full px-4 font-semibold md:px-5 shadow-[inset_0_0_0_2px_var(--ink)] ${t === trade ? "bg-ink text-paper" : ""}`}
+                        className="btn btn-quiet"
                     >
                         {t.name}
                     </button>
@@ -117,7 +117,7 @@ export function Business() {
 
             <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[1.5fr_1fr] lg:gap-10">
                 <div>
-                    <dl className="grid grid-cols-2 gap-3">
+                    <dl className="grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1">
                         {figures.map((f) => (
                             <div key={f.label} className="rounded-2xl bg-ground px-3 py-3 md:px-5 md:py-4">
                                 <dt className="text-soft">{f.label}</dt>
@@ -135,7 +135,7 @@ export function Business() {
                                 type="button"
                                 disabled={a.off}
                                 onClick={a.go}
-                                className="min-h-12 cursor-pointer rounded-2xl bg-ink px-3 font-semibold leading-tight text-paper transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                                className="btn px-2! leading-tight whitespace-normal!"
                             >
                                 {a.label}
                             </button>

@@ -13,7 +13,7 @@ export function Band({project, as: Name = "h2"}: {project: Project; as?: "h2" | 
             </ViewTransition>
             <span className="gutter grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-7 lg:gap-x-10 lg:grid-cols-[1fr_minmax(0,22rem)_auto] lg:py-10">
                 <ViewTransition name={`name-${project.slug}`} share={{[type]: "name", default: "none"}} default="none">
-                    <Name className="w-fit text-title text-[clamp(2.5rem,13.5vw,4.5rem)] lg:text-[clamp(4.5rem,8vw,7.5rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
+                    <Name className="w-fit text-title text-[clamp(1.5rem,min(13.5vw,(100vw-6.75rem)/4.65),4.5rem)] lg:text-[clamp(4.5rem,8vw,7.5rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
                         {project.name}
                     </Name>
                 </ViewTransition>

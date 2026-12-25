@@ -40,3 +40,14 @@ The page, sitemap, `/llms.txt` and structured data follow on their own.
 (`public/skdrh-dragon.svg`). Physics is matter-js, loaded once the page is
 idle. Nothing runs until someone touches the sign, and the loop stops when everything lies
 still. The headline is a set of shelves, so letters land on the words.
+
+Each letter is pushed out from the wall by `lib/extrude.ts` (`DEPTH`), and the
+glass rods inside it, with their clamps and faults, are laid out in `data/rods.ts`.
+
+With the lights off the dragon is neon, in four circuits (perch, body, two
+wings) baked to `public/neon-*.webp` by `node scripts/bake-neon.mjs`, and
+its eye is a flipbook of fire from `node scripts/bake-fire.mjs`. The rusty plate behind the letters
+is `node scripts/bake-plate.mjs`. With them
+on it is the same tubes in clear glass. `lib/glitch.ts` makes it blink and flap,
+and tears the letters. The tag under it (its letters are in `data/scrawl.ts`; pull it hard and its chains snap) says Open or Asleep by the clock at UTC+5
+(`isOpen` in `lib/time.ts`).

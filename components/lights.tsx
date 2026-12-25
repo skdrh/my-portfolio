@@ -15,6 +15,7 @@ export function Lights() {
 
     return (
         <button type="button" onClick={toggle} className="btn btn-quiet">
+            <span className="breaker" aria-hidden />
             <span className="lights-off-label">Lights off</span>
             <span className="lights-on-label">Lights on</span>
         </button>

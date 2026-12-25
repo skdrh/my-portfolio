@@ -31,7 +31,7 @@ export default function Home() {
                                 <h3 className="text-xl font-bold">{e.name}</h3>
                                 <p className="text-soft">{e.line}</p>
                                 {e.source?.map((s) => (
-                                    <a key={s.href} className="link mr-5 mt-1 inline-block font-semibold" href={s.href}>
+                                    <a key={s.href} className="btn btn-quiet btn-tab mr-3 mt-2" href={s.href}>
                                         {s.label}<span className="sr-only"> of {e.name}</span>
                                     </a>
                                 ))}

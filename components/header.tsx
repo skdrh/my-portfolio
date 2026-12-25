@@ -7,12 +7,12 @@ export function Header({home = false, closing}: {home?: boolean; closing?: strin
     return (
         <header className="gutter relative z-20 flex items-center justify-between py-5">
             {home ? (
-                <Link href="/about" className="link font-semibold">
+                <Link href="/about" className="btn btn-quiet btn-tab">
                     About me
                 </Link>
             ) : (
                 <Link href="/" transitionTypes={closing ? [closing] : undefined} aria-label="skdrh, home">
-                    <svg viewBox={`0 0 ${SIGN_W} ${SIGN_H}`} className="h-5 w-auto" fill="currentColor" aria-hidden>
+                    <svg viewBox={`0 0 ${SIGN_W} ${SIGN_H}`} className="h-auto w-[min(6.6rem,36vw)]" fill="currentColor" aria-hidden>
                         {GLYPHS.map((g) => (
                             <path key={g.char} transform={`translate(${g.x} ${g.y})`} d={g.d} />
                         ))}

@@ -50,14 +50,15 @@ export function Cooler() {
                           ? `Cooling the ${PLACES[place].name.toLowerCase()} down.`
                           : `The ${PLACES[place].name.toLowerCase()} is fine now. Bigger place, bigger cooler.`}
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2">
+                {/* This panel stays light at night, so its buttons keep their daytime colours. */}
+                <div className="mt-5 flex flex-wrap gap-2 [--glow:transparent] [--ground:#fff] [--ink:#101c26]">
                     {PLACES.map((p, i) => (
                         <button
                             key={p.name}
                             type="button"
                             aria-pressed={i === place}
                             onClick={() => pick(i)}
-                            className={`min-h-11 cursor-pointer rounded-full px-4 font-semibold shadow-[inset_0_0_0_2px_#101c26] transition-colors ${i === place ? "bg-[#101c26] text-white" : ""}`}
+                            className="btn btn-quiet"
                         >
                             {p.name}
                         </button>

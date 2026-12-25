@@ -36,12 +36,18 @@ export function startSign(sign: HTMLElement) {
         slices: [...el.querySelectorAll<SVGElement>(".slice")],
         shine: el.querySelector<HTMLElement>(".shine")!,
     }));
+    const wings = [...(sign.parentElement?.querySelectorAll<HTMLElement>(".circuit-left, .circuit-right") ?? [])];
+    const eye = sign.parentElement?.querySelector<HTMLElement>(".eye");
+    const faults = [...sign.querySelectorAll<SVGElement>(".fault")];
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const isDark = () => document.documentElement.dataset.lights === "off";
     let moving: Animation[] = [];
     let glints: Animation[] = [];
     let timer = 0;
     let glintTimer = 0;
+    let dragonTimer = 0;
+    let faultTimer = 0;
+    let last = -1;
     let seen = false;
 
     const clear = () => {
@@ -170,15 +176,57 @@ export function startSign(sign: HTMLElement) {
         glintTimer = window.setTimeout(glint, between(4500, 11000));
     };
 
+    /** The dragon shifts on its perch: a blink, or a flap in hard steps like an old animated sign. */
+    const stir = () => {
+        if (Math.random() < 0.55) {
+            eye?.animate({transform: ["scaleY(0.1)", "scaleY(0.1)"]}, 130);
+        } else {
+            const beats = whole(1, 3);
+            const up = between(5, 8);
+            wings.forEach((wing, i) => {
+                const way = i ? -1 : 1;
+                const pose = (deg: number) => ({transform: `rotate(${(way * deg).toFixed(1)}deg)`, easing: "steps(1, end)"});
+                wing.animate([pose(up), pose(-up * 0.6), pose(0)], {duration: 420, iterations: beats});
+            });
+        }
+        dragonTimer = window.setTimeout(stir, between(2500, 8000));
+    };
+
+    /** A loose wire somewhere in the word: a rod stutters, or gives up for a second. Never the same one twice running. */
+    const stutter = () => {
+        let pick = whole(0, faults.length - 1);
+        if (pick === last) pick = (pick + 1) % faults.length;
+        last = pick;
+        const frames: [number, number][] = [];
+        for (let dips = whole(2, 3); dips; dips--) frames.push([between(0, 0.2), between(50, 130)], [between(0.7, 1), between(90, 260)]);
+        if (Math.random() < 0.4) frames.push([0, between(500, 1600)], [0.6, 60], [0.1, 90]);
+        const total = frames.reduce((sum, [, hold]) => sum + hold, 0);
+        let at = 0;
+        const track: Keyframe[] = frames.map(([opacity, hold]) => {
+            const frame = {opacity, offset: at / total, easing: "steps(1, end)"};
+            at += hold;
+            return frame;
+        });
+        faults[pick]?.animate([...track, {opacity: 1, offset: 1}], total);
+        // Now and then a second one goes before the first is back.
+        faultTimer = window.setTimeout(stutter, Math.random() < 0.25 ? between(150, 500) : total + between(500, 2600));
+    };
+
     const check = () => {
         window.clearTimeout(timer);
         window.clearTimeout(glintTimer);
+        window.clearTimeout(dragonTimer);
+        window.clearTimeout(faultTimer);
         clear();
         glints.forEach((a) => a.cancel());
         if (!seen || document.hidden || calm.matches) return;
-        // The tubes need a moment to warm up first.
-        later(burst, isDark() ? 1500 : 4000);
-        if (!isDark()) glintTimer = window.setTimeout(glint, 900);
+        // Not before the power-on in globals.css is over.
+        later(burst, isDark() ? 4800 : 4000);
+        if (isDark()) {
+            dragonTimer = window.setTimeout(stir, 5200);
+            faultTimer = window.setTimeout(stutter, 4000);
+        }
+        else glintTimer = window.setTimeout(glint, 900);
     };
 
     const lights = new MutationObserver(check);

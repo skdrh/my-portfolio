@@ -20,7 +20,8 @@ export function ToTop() {
     return (
         <button type="button" onClick={go} aria-label="Back to top" className={shown ? "to-top to-top-shown" : "to-top"}>
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
-                <path d="M12 20V5M5 12l7-7 7 7" />
+                <path d="M5 20l7-7 7 7" />
+                <path d="M5 12l7-7 7 7" />
             </svg>
         </button>
     );
