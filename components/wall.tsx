@@ -81,7 +81,7 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 }
 
 /**
- * The first screen: a street, a sign you can take apart, and a sticker you can
+ * The first screen: a street, a sign you can take apart, and a poster you can
  * move. The street and the metal of the sign are pictures (scripts/city); the
  * five letters are pictures of their own, hung where the big one left room.
  *
@@ -403,10 +403,10 @@ export function Wall() {
                     <div ref={sticker} className="sticker" onPointerDown={(e) => void peel(e)}>
                         <span className="print">
                             <Image
-                                src="/skdrh-neon.webp"
+                                src="/skdrh-poster.webp"
                                 alt="Salman Khan (skdrh), founder of dragondevs"
-                                width={960}
-                                height={960}
+                                width={1000}
+                                height={1300}
                                 preload
                                 quality={90}
                                 draggable={false}

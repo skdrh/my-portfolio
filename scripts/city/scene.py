@@ -3,8 +3,10 @@ The city behind the headline, built and lit in Blender. One street, two skies.
 
     blender -b --factory-startup -P scripts/city/scene.py -- <work> <part> <night|day> <desk|phone> <scale> <samples>
 
-`part` is `street` (everything but the five letters), `fog` (only the lit air)
-or `letters` (each letter alone, so that the page can drop them). Metres, x to
+`part` is `street` (everything but the five letters), `fog` (only the lit air),
+`letters` (each letter alone, so that the page can drop them), `live` (the
+office again, with something else on every screen) or `alive` (cats and
+robots, one step at a time). Metres, x to
 the right, y down the street, z up. At night every kind of light is rendered on
 its own (`amb`, `city`, `rose`, `blue`), so the page can switch them on one
 after another. grade.py turns the result into pictures. See README.md in this
@@ -16,6 +18,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *  # noqa: E402,F403
+import hq  # noqa: E402
+from creatures import cat, drone, robot, rover  # noqa: E402
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 LEFT, RIGHT = -6.6, 5.4  # The two walls of the canyon.
@@ -40,7 +44,7 @@ linen, grey = cloth("linen", "#c9b79c"), cloth("grey cloth", "#8d949c")
 WARM = [light(f"lamp warm {k}", c, p, INDOORS) for k, (c, p) in enumerate((("#ffb066", 9), ("#ffc080", 15), ("#ffa452", 5), ("#ffcf9c", 20)))]
 COOL = [light(f"lamp cool {k}", c, p, INDOORS) for k, (c, p) in enumerate((("#cfe6f5", 12), ("#f3efe4", 18)))]
 down = light("downlight", "#ffd9ab", 26, INDOORS)
-cold = light("cold lamp", "#bff1ff", 26, INDOORS)
+cold = light("cold lamp", "#e2f2f8", 20, INDOORS)
 street_led = light("street led", "#ffd3a1", 60, INDOORS)
 red = light("red", "#ff2a20", 40)
 
@@ -162,8 +166,8 @@ def shops(x, into, y0, y1, seed):
             add(wall, [(inside, y, 0.15), (back, y, 0.15), (back, y, top), (inside, y, top)], [(0, 1, 2, 3)])
             ribs(wood, (inside - into * 0.3, y, 0.15), (-into * 4.3, 0, 0), (0, 0, 2.5), (0, 1 if y == a else -1, 0), 43, 0.05)
         glow = luck.choice((WARM[1], WARM[3], COOL[1], WARM[1]))
-        # Most are warm. One is a bar, and one sells something cold.
-        fill = ("#ffb469", "#ff5f9e", "#ffb469", "#58cfe6", "#ffbf80")[k % 5]
+        # Most are warm, and one sells something cold.
+        fill = ("#ffb469", "#ffc793", "#ffb469", "#cfe4ea", "#ffbf80")[k % 5]
         lamp("AREA", (x - into * 2.6, (a + b) / 2, top - 0.4), fill, 330 if NIGHT else 14, aim=(into * 0.45, 0, -1), shape=(3.0, b - a - 0.6))
         for d in (1.6, 3.4):
             box(glow, *out(-d - 0.12, -d + 0.12), a + 0.4, b - 0.4, top - 0.25, top - 0.2, "city")
@@ -264,7 +268,7 @@ def ground():
         for e in (low, high):
             box(grate, e - 0.012, e + 0.012, -4, 62, -0.06, 0.0)
         box(cast, *sorted((x, x + side * 0.16)), -4, 70, -0.05, 0.15)
-        for k in range(16):
+        for k in range(7):  # Up to the steps of the office.
             at = x - side * 0.4
             rod(hull, (at, 6.4 + k * 3.8, 0.15), (at, 6.4 + k * 3.8, 1.0), 0.055, 14)
             rod(steel, (at, 6.4 + k * 3.8, 0.9), (at, 6.4 + k * 3.8, 0.94), 0.058, 14)
@@ -276,10 +280,7 @@ def ground():
             for i in range(n):
                 box(luck.choice(tones), x0 + i * w + 0.005, x0 + (i + 1) * w - 0.005, y + 0.005, y + 0.745, -0.05, 0.15 + luck.uniform(-0.002, 0.002))
     for x, over, first in ((KERB_L - 0.45, 1.9, 17), (KERB_R + 0.45, -1.9, 25)):
-        for k in range(8):
-            y = first + k * 16
-            if abs(y - BRIDGE[0] - 1.5) > 3:
-                street_lamp(x, y, over)
+        street_lamp(x, first, over)
 
 
 def canyon():
@@ -288,7 +289,7 @@ def canyon():
     shops(RIGHT, -1, 3.0, 40.0, 8)
     facade(RIGHT, -1, 3.0, 40.0, 4.6, 33.4, 31)
 
-    # The bridge, with my company's name on it: letters on steel, no box around them.
+    # The bridge. hq.py hangs my company's name on it.
     y, low, high = BRIDGE
     box(hull, LEFT, RIGHT, y, y + 3.2, low, high)
     n = 11
@@ -297,12 +298,9 @@ def canyon():
         box(plate, LEFT + k * w + 0.012, LEFT + (k + 1) * w - 0.012, y - 0.04, y, low + 0.22, high - 0.22)
     for z in (low, high):
         box(plate, LEFT, RIGHT, y - 0.22, y + 3.4, z - 0.14, z + 0.14)
-    name_ = face("dev", 3.4)
-    panel(name_, ((LEFT + RIGHT) / 2 + 0.75, y - 0.12, (low + high) / 2), X, Z, 8.8, 8.8 * 300 / 1400, "city")
-    lamp("AREA", (-0.2, y - 0.9, 9.6), "#c4f0ff", 340 if NIGHT else 0, aim=(0, -1, -0.5), shape=(8.0, 1.2))
     for x in (-4.4, -1.6, 1.2, 4.0):  # Flat lamps in its underside. The haze below shows their light.
         box(cold, x - 0.5, x + 0.5, y + 1.2, y + 1.8, low - 0.16, low - 0.145, "city")
-        ob = lamp("SPOT", (x, y + 1.5, low - 0.2), "#a9ecff", 1900 if NIGHT else 0, 0.3, aim=(0, 0, -1))
+        ob = lamp("SPOT", (x, y + 1.5, low - 0.2), "#d8ecf5", 1300 if NIGHT else 0, 0.3, aim=(0, 0, -1))
         ob.data.spot_size, ob.data.spot_blend = 1.7, 0.8
 
 
@@ -321,8 +319,8 @@ def city():
         x = -190 + k * 15 + luck.uniform(-5, 5)
         tower(far, x, 240 + luck.uniform(0, 130), luck.uniform(14, 26), 20, luck.uniform(60, 220), 40 + k, luck.choice((1, 2)), luck.random() < 0.25)
     # The glow of streets we cannot see: violet from one side, teal from the other.
-    lamp("AREA", (12, 47, 5), "#b45cff", 3400 if NIGHT else 0, aim=(-1, -0.15, 0.1), shape=(9, 7))
-    lamp("AREA", (-7.2, 51.5, 7), "#35b8cc", 5200 if NIGHT else 0, aim=(1, -0.25, 0), shape=(6, 11))
+    lamp("AREA", (12, 47, 5), "#8f78d8", 1500 if NIGHT else 0, aim=(-1, -0.15, 0.1), shape=(9, 7))
+    lamp("AREA", (-7.2, 51.5, 7), "#5fb0bd", 2600 if NIGHT else 0, aim=(1, -0.25, 0), shape=(6, 11))
 
 
 def wires():
@@ -607,10 +605,48 @@ def letters():
         shown[char] = (mine, (ox, oy, float(w) * k, high))
 
 
+# The part of the picture `live` renders again: left, right, bottom and top. Whole pixels, or it would jump.
+OFFICE = {"desk": (0.5, 0.75, 0.325, 1.0), "phone": (0.1, 0.575, 0.4, 0.74)}[FORMAT]
+# Who moves: how far off, how high, how far to the side the picture is taken, the room it needs (wide, high,
+# below its feet) in metres, how many pictures one round takes, and how to pose it.
+ALIVE = {
+    "cat": (14.0, 0.0, 2.6, (0.86, 0.56, 0.05), 12, lambda at, turn, t: cat(at, turn, "walk", t, 0)),
+    "robot": (19.0, 0.0, 3.2, (0.86, 1.12, 0.05), 16, lambda at, turn, t: robot(at, turn, "walk", t, 1, 0.75, umbrella=NIGHT)),
+    "rover": (24.0, 0.0, 4.0, (0.80, 1.00, 0.05), 10, lambda at, turn, t: rover(at, turn, t)),
+    "drone": (22.0, 5.75, 3.6, (0.86, 0.50, 0.22), 2, lambda at, turn, t: drone(at, turn, t)),
+    "bench": (11.9, 0.64, -2.72, (0.66, 0.56, 0.05), 16, lambda at, turn, t: cat(at, -0.75, "sit", t, 0)),
+}
+
+
+def alive(name, apart):
+    """Everyone alone, in the light of the street. app/globals.css has the places this prints, and lets them walk."""
+    for ob in scene.objects:
+        ob.visible_camera = False
+    ahead = math.atan2(ACROSS.y, ACROSS.x)
+    for who, (depth, z, side, (w, h, under), steps, pose) in ALIVE.items():
+        if "ONLY" in os.environ and who not in os.environ["ONLY"]:
+            continue
+        at = EYE + AHEAD * depth + ACROSS * side
+        at.z = z
+        across, up = w * FOCAL / depth, h * FOCAL / depth * WIDE / HIGH
+        left = 0.5 + side * FOCAL / depth - across / 2
+        low = 1 - HORIZON + (z - under - EYE.z) * FOCAL / depth * WIDE / HIGH
+        crop(left, left + across, low, low + up)
+        print(f"PLACE {who}: left {left * 100:.2f}% top {(1 - low - up) * 100:.2f}% width {across * 100:.3f}% height {up * 100:.3f}%")
+        for step in range(steps):
+            them = pose(at, ahead, step / steps)
+            render(f"{name}-alive-{who}-{step:02d}", apart, "Alpha")
+            for ob in them:
+                bpy.data.objects.remove(ob)
+
+
 if __name__ == "__main__":
     ground()
     canyon()
     city()
+    hq.office()
+    hq.signboard(BRIDGE)
+    hq.street()
     wires()
     pier()
     our_sign()
@@ -618,7 +654,7 @@ if __name__ == "__main__":
     build_heaps()
     sky()
     camera()
-    apart = setup(NIGHT, PART == "letters")
+    apart = setup(NIGHT, PART in ("letters", "alive"))
     name = f"{FORMAT}-{MODE}"
     if PART == "letters":
         for ob in scene.objects:
@@ -634,6 +670,8 @@ if __name__ == "__main__":
             render(f"{name}-letter-{char}", apart, "Alpha")
             for ob in mine:
                 ob.visible_camera = False
+    elif PART == "alive":
+        alive(name, apart)
     elif PART == "fog":
         fog()
         render(f"{name}-fog", apart)
@@ -642,4 +680,7 @@ if __name__ == "__main__":
         for mine, _ in shown.values():
             for ob in mine:
                 ob.visible_camera = False
+        if PART == "live":
+            crop(*OFFICE)
+            name += "-live"
         render(name, apart)

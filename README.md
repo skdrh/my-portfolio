@@ -35,7 +35,7 @@ The page, sitemap, `/llms.txt` and structured data follow on their own.
 
 ## How the street works
 
-The first screen is a street in a big city, built and lit in Blender by `scripts/city`
+The first screen is a neon street that ends at the dragondevs office, built and lit in Blender by `scripts/city`
 (see the README there) and shipped as pictures in `public/city/`: an upright
 set for phones and a wide one for everything else. `components/city.tsx` shows
 them. By day it is one picture: plain daylight, with the lamps off. At night it is
@@ -43,6 +43,11 @@ four, laid over each other as light: the dark street, the city, the blue of the
 letters and the rose of the dragon. That is why the lights can come on one after another, and why the wet
 road lights up with them. The switch in the header (`components/lights.tsx`)
 lets the sun set or rise.
+
+The office at its end belongs to dragondevs. Its screens change, small robots work
+in it, and cats and robots cross the street: strips of pictures from
+`scripts/city`, moved by CSS alone. They stop when nobody looks, on slow machines
+and for people who asked for less motion.
 
 It has to run on a cheap phone too. Only the sky you see is loaded first (the
 script in `app/layout.tsx` asks for it early), small laptops get the `-small`
@@ -55,6 +60,6 @@ letters are pictures of their own, placed by the outlines in `data/glyphs.ts`,
 so they can fall. Physics is matter-js, loaded once the page is idle. Nothing
 runs until someone touches the sign, and the loop stops when everything lies
 still. The headline, the photo and the "say hi" sign are in the way, so letters
-land on them. The photo is a sticker: it goes where you drag it, and stays.
+land on them. The photo is a poster: it goes where you drag it, and stays.
 
 The dragon's eye is a flipbook of fire from `node scripts/bake-fire.mjs`.

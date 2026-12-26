@@ -342,6 +342,51 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 [data-lights="off"] .city:not(.city-ready) .street-night { display: block; }
 :root:not([data-lights="off"]) .street-night, [data-lights="off"] .street-day { opacity: 0; }
 
+/*
+ * What moves. The office once more, with something else on every screen, fades
+ * in over the first one. OFFICE in scripts/city/scene.py says where it is.
+ */
+.city .live { left: 10%; top: 26%; right: auto; bottom: auto; width: 47.5%; height: 34%; opacity: 0; mask: linear-gradient(to right, transparent, #000 4% 96%, transparent); }
+.city-ready .live { background-image: url("/city/phone-live-day.avif"); }
+[data-lights="off"] .city-ready .live { background-image: url("/city/phone-live-night.avif"); }
+
+/*
+ * Cats and robots. Each stands `--far` metres down the street on the height
+ * `--at`, in a cell of `--w` by `--h` metres with `--under` of it below its feet: ALIVE
+ * in scene.py has the same numbers, and `--big` is what they grew since. `--lens` and `--horizon` are those of the
+ * camera in kit.py, so everything ends up as big and as low as it would really be.
+ * They come out from behind the wall on the right (`--edge`), and go back there.
+ */
+.street { --lens: 1.1; --horizon: 0.56; --edge: 0.557; }
+.city .alive { right: auto; width: calc(var(--edge) * 100%); overflow: hidden; }
+.city .creature {
+    --m: calc(var(--fit) * var(--lens) / var(--far));
+    --foot: calc(var(--fit) / (var(--picture)) * var(--horizon) + var(--m) * (1.75 - var(--at)));
+    inset: auto;
+    left: 0;
+    top: calc(var(--foot) + var(--m) * var(--big) * (var(--under) - var(--h)));
+    width: calc(var(--m) * var(--big) * var(--w));
+    height: calc(var(--m) * var(--big) * var(--h));
+    transform: translateX(calc(var(--fit) * var(--edge)));
+}
+.creature b { position: absolute; inset: 0; overflow: hidden; }
+.city .gait { right: auto; width: calc(var(--steps) * 100%); }
+.creature .wet { top: calc(100% - 200% * var(--under) / var(--h)); bottom: auto; height: 100%; scale: 1 -1; opacity: 0.12; mask: linear-gradient(transparent 45%, #000); }
+[data-lights="off"] .creature .wet { opacity: 0.3; }
+/* Where it touches the ground. */
+.creature::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: calc(100% * var(--under) / var(--h) - 4%); height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
+.cat { --big: 1.6; --far: 14; --at: 0; --w: 0.86; --h: 0.56; --under: 0.05; --steps: 12; --to: 0.1; --pace: 0.5s; --round: 31s; --start: 3s; --day: url("/city/cat-day.webp"); --night: url("/city/cat-night.webp"); }
+.robot { --big: 1.7; --far: 19; --at: 0; --w: 0.86; --h: 1.12; --under: 0.05; --steps: 16; --to: 0.17; --pace: 0.95s; --round: 43s; --start: 9s; --day: url("/city/robot-day.webp"); --night: url("/city/robot-night.webp"); }
+.rover { --big: 1.6; --far: 24; --at: 0; --w: 0.8; --h: 1; --under: 0.05; --steps: 10; --to: 0.2; --pace: 0.2s; --round: 53s; --start: 21s; --day: url("/city/rover-day.webp"); --night: url("/city/rover-night.webp"); }
+.drone { --big: 1.9; --far: 22; --at: 5.75; --w: 0.86; --h: 0.5; --under: 0.22; --steps: 2; --to: 0.14; --pace: 0.09s; --round: 37s; --start: 14s; --day: url("/city/drone-day.webp"); --night: url("/city/drone-night.webp"); }
+.bench { --big: 1.1; --far: 11.9; --at: 0.64; --w: 0.66; --h: 0.56; --under: 0.05; --steps: 16; --pace: 4.2s; --day: url("/city/bench-day.webp"); --night: url("/city/bench-night.webp"); }
+.drone .wet, .drone::before, .bench .wet { display: none; }
+/* On a phone the bench is out of sight, so that cat sits on the wall instead. */
+.city .bench { --far: 4.75; --at: 3.24; transform: translateX(calc(var(--fit) * 0.8)); }
+.city-ready .gait { background-image: var(--day); }
+[data-lights="off"] .city-ready .gait { background-image: var(--night); }
+.city:not(.city-ready) .creature, .city-calm .creature { display: none; }
+
 /* The words stand on the road, which is dark under either sky. */
 .words { --ink: #f4f7fb; --ground: #10181f; position: relative; z-index: 5; color: var(--ink); }
 .words .btn { z-index: 20; }
@@ -413,54 +458,39 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .hi:focus-visible { outline-color: #fff; }
 
 /*
- * The photo, in a thin steel frame (scripts/city/frame.py) that sticks to the
- * wall wherever it is put. Everything in it is in hundredths of its width, and
- * the frame's picture has 6 of them to spare on every side.
+ * The photo: a black and white poster (scripts/city/photo.mjs) pasted on the
+ * wall. It can be peeled off, and sticks wherever it is put.
  */
-.sticker { position: absolute; left: 68.4%; top: 45.6%; width: 25%; pointer-events: auto; touch-action: none; cursor: grab; }
+.sticker { position: absolute; left: 68.4%; top: 44.2%; width: 25%; pointer-events: auto; touch-action: none; cursor: grab; }
 .print {
     position: relative;
     display: block;
-    aspect-ratio: 100 / 119;
+    aspect-ratio: 1000 / 1300;
     container-type: inline-size;
     pointer-events: none;
-    rotate: 2deg;
-    filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.5));
+    rotate: 1.2deg;
+    /* Paper on a wall: hardly any shadow, until it is lifted. */
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
     transition: scale 0.2s, rotate 0.2s, filter 0.2s;
     animation: slap 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s backwards;
 }
-.print img { position: absolute; left: 3%; top: calc(3% * 100 / 119); width: 94%; }
-/* The glass over it: a pane of light across the corner, and lines too fine to count. */
-.print::before {
-    content: "";
-    position: absolute;
-    left: 3%;
-    right: 3%;
-    top: calc(3% * 100 / 119);
-    aspect-ratio: 1;
-    z-index: 1;
-    background:
-        linear-gradient(118deg, rgb(255 255 255 / 0.17) 22%, rgb(255 255 255 / 0.05) 22.4% 33%, transparent 33.4%),
-        repeating-linear-gradient(rgb(6 8 20 / 0.17) 0 1px, transparent 1px 3px);
-    box-shadow: inset 0 0 6cqw rgb(4 6 16 / 0.7);
-}
-.print::after { content: ""; position: absolute; z-index: 2; inset: calc(-6% * 100 / 119) -6%; background: url("/city/frame.webp") 0 0 / 100% 100% no-repeat; }
-/* Cut into the plate and lit from behind. The letters have their corners off, like the ones on the sign. */
+.print img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 1.4s; }
+/* It has no lamp of its own, so at night it is as dark as the wall. */
+[data-lights="off"] .print img { filter: brightness(0.74); }
+/* Printed under the photo, in the same black. */
 .caption {
     position: absolute;
-    z-index: 3;
-    inset: 82.6% 0 1.6%;
+    inset: 73.5% 5.6% 3.5%;
     display: grid;
     place-content: center;
-    color: #ffe3ee;
-    font: 600 9.4cqw / 1 var(--font-plate), sans-serif;
-    letter-spacing: 0.06em;
-    text-shadow: 0 0 1.2cqw #ff4f98, 0 0 4.5cqw rgb(255 60 140 / 0.8);
+    color: #16181b;
+    font: 600 14.2cqw / 1 var(--font-plate), sans-serif;
+    letter-spacing: -0.01em;
     white-space: nowrap;
 }
 @keyframes slap { from { scale: 1.5; rotate: -12deg; opacity: 0; } }
 @media (hover: hover) {
-    .sticker:hover .print { rotate: 0.5deg; scale: 1.03; filter: drop-shadow(0 10px 9px rgb(0 0 0 / 0.5)); }
+    .sticker:hover .print { rotate: 0.2deg; scale: 1.02; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.5)); }
 }
 .sticker.lifted { z-index: 15; }
 .sticker.lifted .print { rotate: -3deg; scale: 1.08; filter: drop-shadow(0 20px 15px rgb(0 0 0 / 0.5)); }
@@ -487,16 +517,36 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
         .city .light-rose { background-image: url("/city/desk-rose-small.avif"); }
         .city .light-blue { background-image: url("/city/desk-blue-small.avif"); }
     }
+    .city .live { left: 50%; top: 0; width: 25%; height: 67.5%; }
+    .city-ready .live { background-image: url("/city/desk-live-day.avif"); }
+    [data-lights="off"] .city-ready .live { background-image: url("/city/desk-live-night.avif"); }
+    .street { --lens: 0.72; --horizon: 0.61; --edge: 0.745; }
+    /* Not behind the headline. */
+    .cat { --big: 1.2; --to: 0.625; --round: 17s; }
+    .robot { --big: 1.35; --to: 0.555; --round: 37s; }
+    .rover { --big: 1.3; --to: 0.52; }
+    .drone { --big: 1.6; --to: 0.505; }
+    .city .bench { --far: 11.9; --at: 0.64; transform: translateX(calc(var(--fit) * 0.3154)); }
     .sign { left: 2.8%; top: 15.5%; width: 49%; }
     .off { --sheet: url("/city/desk-letters-off.avif"); }
     .day { --sheet: url("/city/desk-letters-day.avif"); }
     .lit { --sheet: url("/city/desk-letters-lit.avif"); }
     .eye { left: 25.439%; top: 20.029%; width: 3.492%; height: 5.863%; }
     .hi { left: 25.024%; top: 49.924%; width: 13.877%; height: 6.28%; }
-    .sticker { left: 84.5%; top: 24%; width: 14.2%; }
+    .sticker { left: 84.6%; top: 22%; width: 13.6%; }
 }
 
 @keyframes dusk { 35%, 55% { opacity: 1; } }
+/* The other screens stay for a while, and then the first ones are back. */
+@keyframes channel { 0%, 46% { opacity: 0; } 49%, 96% { opacity: 1; } 100% { opacity: 0; } }
+/* Out, look around, and home. All of them are drawn walking to the right. */
+@keyframes stroll {
+    0% { transform: translateX(calc(var(--fit) * var(--edge))) scaleX(-1); }
+    33% { transform: translateX(calc(var(--fit) * var(--to))) scaleX(-1); }
+    33.6% { transform: translateX(calc(var(--fit) * var(--to))) scaleX(1); }
+    66.6%, 100% { transform: translateX(calc(var(--fit) * var(--edge))) scaleX(1); }
+}
+@keyframes hover { 50% { translate: 0 -0.35rem; } }
 @keyframes ignite { 0% { opacity: 0; } 14% { opacity: 0.55; } 19% { opacity: 0; } 42% { opacity: 0.85; } 49% { opacity: 0.12; } 74% { opacity: 1; } 82% { opacity: 0.6; } 88% { opacity: 1; } }
 /* A tube with a loose wire. Never the whole picture, and never deep, so it is safe to look at. */
 @keyframes loose { 0%, 91%, 93.4%, 96%, 100% { opacity: 1; } 92% { opacity: 0.25; } 92.6% { opacity: 0.8; } 94.4% { opacity: 0.4; } }
@@ -505,6 +555,10 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     /* Thirty steps a second, both in step: looks like film, and costs half. */
     .city:not(.city-away) .rain { --tile: 512px; animation: fall 0.66s steps(20) infinite; }
     .city:not(.city-away) .rain-near { --tile: 860px; }
+    .city-ready:not(.city-away) .gait { animation: burn var(--pace) steps(var(--steps)) infinite; }
+    .city-ready:not(.city-away) .alive .creature { animation: stroll var(--round) linear var(--start) infinite; }
+    .city-ready:not(.city-away) .drone b { animation: hover 2.6s ease-in-out infinite; }
+    .city-ready:not(.city-away):not(.city-calm) .live { animation: channel 19s linear 5s infinite; }
     /*
      * Power on: the street first. The sign hangs there dark, then its frame
      * catches, letter after letter, and last the dragon and its eye. Each one

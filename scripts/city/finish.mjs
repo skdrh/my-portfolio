@@ -3,7 +3,7 @@
  *
  *   node scripts/city/finish.mjs <work folder>
  */
-import {existsSync, mkdirSync} from "node:fs";
+import {existsSync, mkdirSync, readdirSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import sharp from "sharp";
@@ -24,6 +24,10 @@ const PICTURES = [
     ["phone-city", 1080, 66],
     ["phone-rose", 1080, 58],
     ["phone-blue", 1080, 58],
+    ["desk-live-day", 640, 62],
+    ["desk-live-night", 640, 62],
+    ["phone-live-day", 513, 62],
+    ["phone-live-night", 513, 62],
 ];
 const kb = (name, size) => `${name.padEnd(20)} ${Math.round(size / 1024)} KB`;
 const report = await Promise.all(
@@ -31,7 +35,7 @@ const report = await Promise.all(
         const pack = async (wide, to) => (await sharp(join(work, `${name}.png`)).resize({width: wide, withoutEnlargement: true}).avif({quality, effort: 6, chromaSubsampling: "4:4:4"}).toFile(join(out, `${to}.avif`))).size;
         const size = await pack(width, name);
         // Small laptops get a small one: a third of the pixels to fetch and unpack.
-        if (name.startsWith("desk")) await pack(Math.round(width * 0.625), `${name}-small`);
+        if (name.startsWith("desk") && !name.includes("live")) await pack(Math.round(width * 0.625), `${name}-small`);
         return kb(name, size);
     }),
 );
@@ -58,10 +62,17 @@ report.push(...(await Promise.all(
     })),
 )));
 
-/* The steel frame of my photo. */
-if (existsSync(join(work, "frame.png"))) {
-    const {size} = await sharp(join(work, "frame.png")).resize({width: 900, withoutEnlargement: true}).webp({quality: 88, alphaQuality: 100, effort: 6}).toFile(join(out, "frame.webp"));
-    report.push(kb("frame", size));
+/* Cats and robots: every step side by side, for `.gait` in globals.css to run through. */
+for (const who of ["cat", "robot", "rover", "drone", "bench"]) {
+    for (const mode of ["day", "night"]) {
+        const steps = readdirSync(work).filter((file) => file.startsWith(`desk-alive-${who}-${mode}`)).sort();
+        if (!steps.length) continue;
+        const {width, height} = await sharp(join(work, steps[0])).metadata();
+        const {size} = await sharp({create: {width: width * steps.length, height, channels: 4, background: "#0000"}})
+            .composite(steps.map((file, i) => ({input: join(work, file), left: i * width, top: 0})))
+            .webp({quality: 82, alphaQuality: 90, effort: 6}).toFile(join(out, `${who}-${mode}.webp`));
+        report.push(kb(`${who}-${mode} x${steps.length}`, size));
+    }
 }
 
 /* Film grain. It hides the steps in dark gradients, and a picture without any looks made. */

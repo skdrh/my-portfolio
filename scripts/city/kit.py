@@ -183,6 +183,8 @@ def plain(name, colour, rough=0.5, shine=0.0):
 # By day the neon is nearly off, and so is every lamp.
 SUNLIT = 1.0 if NIGHT else 0.16
 INDOORS = 1.0 if NIGHT else 0.012
+# The office and the neon down the street never close. By day they only burn a little lower.
+AWAKE = 1.0 if NIGHT else 0.55
 
 
 def light(name, colour, power, dim=SUNLIT):
@@ -223,6 +225,21 @@ def face(name, power):
         image = n.add("ShaderNodeTexImage", image=bpy.data.images.load(path, check_existing=True), extension="EXTEND").outputs[0]
         return n.surface(color=n.mix(0.9, image, [0, 0, 0]), rough=0.16, glow=image, power=power * SUNLIT)
     return material(f"face {name} {power}", build)
+
+
+def screen(name, power, see_through=False):
+    """A picture from signs.mjs that shines at any hour. A hologram also lets you see what is behind it."""
+    def build(n):
+        path = os.path.join(WORK, "signs", f"{name}.png")
+        image = n.add("ShaderNodeTexImage", image=bpy.data.images.load(path, check_existing=True), extension="EXTEND").outputs[0]
+        if not see_through:
+            return n.surface(color=[0.01, 0.012, 0.016], rough=0.18, glow=image, power=power * AWAKE)
+        both = n.add("ShaderNodeAddShader")
+        n.tree.links.new(n.add("ShaderNodeEmission", {0: image, 1: power * AWAKE}).outputs[0], both.inputs[0])
+        n.tree.links.new(n.add("ShaderNodeBsdfTransparent").outputs[0], both.inputs[1])
+        n.tree.links.new(both.outputs[0], n.out.inputs[0])
+        return n.mat
+    return material(f"screen {name} {power}", build)
 
 
 def windows(name, concrete, w=1.5, h=3.2, lit=0.3, cold=0.3, power=1.6):
@@ -559,7 +576,7 @@ def setup(apart, clear=False):
     c.blur_glossy = 0.5
     c.use_light_tree = True
     scene.render.film_transparent = clear
-    groups = ["amb", "city", "rose", "blue"] if apart else ["amb"]
+    groups = ["amb", "city", "neon", "rose", "blue"] if apart else ["amb"]
     for name in groups:
         layer.lightgroups.add(name=name)
     layer.use_pass_z = True
@@ -569,23 +586,31 @@ def setup(apart, clear=False):
 
 def render(name, groups, extra="Depth"):
     """Each light is cleaned of noise on its own, then all go into one file."""
-    scene.use_nodes = True
-    t = scene.node_tree
-    t.nodes.clear()
+    if hasattr(scene, "compositing_node_group"):  # Blender 5
+        t = scene.compositing_node_group = bpy.data.node_groups.new("clean", "CompositorNodeTree")
+    else:
+        scene.use_nodes = True
+        t = scene.node_tree
+        t.nodes.clear()
     src = t.nodes.new("CompositorNodeRLayers")
     out = t.nodes.new("CompositorNodeOutputFile")
-    out.base_path = os.path.join(WORK, f"{name}-")
+    if hasattr(out, "file_output_items"):
+        out.directory, out.file_name = WORK, f"{name}-"
+        slot = lambda kind, title: out.file_output_items.new(kind, title)
+    else:
+        out.base_path = os.path.join(WORK, f"{name}-")
+        out.layer_slots.clear()
+        slot = lambda kind, title: out.layer_slots.new(title)
     out.format.file_format = "OPEN_EXR_MULTILAYER"
     out.format.color_depth = "32"
-    out.layer_slots.clear()
     for group in groups:
         clean = t.nodes.new("CompositorNodeDenoise")
         t.links.new(src.outputs[f"Combined_{group}" if len(groups) > 1 else "Image"], clean.inputs["Image"])
         if PART != "fog":
             t.links.new(src.outputs["Denoising Normal"], clean.inputs["Normal"])
             t.links.new(src.outputs["Denoising Albedo"], clean.inputs["Albedo"])
-        out.layer_slots.new(group)
+        slot("RGBA", group)
         t.links.new(clean.outputs[0], out.inputs[group])
-    out.layer_slots.new(extra.lower())
+    slot("FLOAT", extra.lower())
     t.links.new(src.outputs[extra], out.inputs[extra.lower()])
     bpy.ops.render.render(write_still=False)

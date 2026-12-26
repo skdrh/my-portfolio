@@ -1,7 +1,7 @@
 """
 Turns what scene.py rendered into pictures: wet air, glow, then film.
 
-    <blender>/4.5/python/bin/python.exe scripts/city/grade.py <work> <street|letters> <night|day> <desk|phone>
+    <blender>/4.5/python/bin/python.exe scripts/city/grade.py <work> <street|letters|live|alive> <night|day> <desk|phone>
 
 Night comes out as a stack. `dark` is the city with the power out; `city`,
 `rose` and `blue` are what each light adds to the ones before it, so laying
@@ -29,16 +29,18 @@ def srgb(code):
 
 
 def load(name, last):
-    path = sorted(glob.glob(os.path.join(WORK, f"{name}-0*.exr")), key=os.path.getmtime)[-1]
+    # Blender 4 numbers the frame, Blender 5 does not.
+    path = max((p for end in ("", "0*") for p in glob.glob(os.path.join(WORK, f"{name}-{end}.exr"))), key=os.path.getmtime)
     image = oiio.ImageInput.open(path)
-    spec = image.spec()
-    data = np.asarray(image.read_image(format="float")).reshape(spec.height, spec.width, -1)
-    names = list(spec.channelnames)
+    found, sub = {}, 0
+    while image.seek_subimage(sub, 0):  # Blender 5 gives every light a part of its own.
+        spec = image.spec()
+        data = np.asarray(image.read_image(sub, 0, 0, spec.nchannels, "float")).reshape(spec.height, spec.width, -1)
+        for i, channel in enumerate(spec.channelnames):
+            layer, part = channel.rsplit(".", 1)
+            found.setdefault(layer.split(".")[0], {})[part] = data[..., i]
+        sub += 1
     image.close()
-    found = {}
-    for i, channel in enumerate(names):
-        layer, part = channel.rsplit(".", 1)
-        found.setdefault(layer.split(".")[0], {})[part] = data[..., i]
     extra = next(iter(found.pop(last).values()))
     return {k: np.maximum(np.stack([v["R"], v["G"], v["B"]], -1), 0) for k, v in found.items()}, extra
 
@@ -130,6 +132,42 @@ def tone(look):
 
 def street():
     light, depth = load(f"{FORMAT}-{MODE}", "depth")
+    finish(light, depth, save)
+
+
+def live():
+    """The same picture with the second take of the office set into it, and then only that part of it."""
+    light, depth = load(f"{FORMAT}-{MODE}", "depth")
+    again, _ = load(f"{FORMAT}-{MODE}-live", "depth")
+    (h, w), (high, wide) = again["amb"].shape[:2], depth.shape
+    left, _, _, top = {"desk": (0.5, 0.75, 0.325, 1.0), "phone": (0.1, 0.575, 0.4, 0.74)}[FORMAT]  # OFFICE in scene.py.
+    x, y = round(left * wide), round((1 - top) * high)
+    for k in light:
+        light[k][y:y + h, x:x + w] = again[k]
+    keep = lambda name, image: name in ("day", "night") and save(f"live-{name}", image[y:y + h, x:x + w])
+    finish(light, depth, keep)
+
+
+def alive():
+    """Cats and robots, each step cut out of the street, with the air between them and you in front."""
+    air, _ = load(f"{FORMAT}-{MODE}-fog", "depth")
+    haze = {k: v[int(v.shape[0] * 0.58):int(v.shape[0] * 0.66), int(v.shape[1] * 0.55):int(v.shape[1] * 0.7)].mean((0, 1)) for k, v in air.items()}
+    far = {"cat": 14.0, "robot": 19.0, "rover": 24.0, "drone": 22.0, "bench": 11.9}  # ALIVE in scene.py.
+    for path in sorted(glob.glob(os.path.join(WORK, f"{FORMAT}-{MODE}-alive-*.exr"))):
+        name = os.path.basename(path).split(f"{MODE}-")[1].rsplit("-", 1)[0]
+        light, alpha = load(f"{FORMAT}-{MODE}-{name}", "alpha")
+        clear = np.exp(-FOG * far[name.split("-")[1]])
+        solid = np.clip(alpha, 0, 1)[..., None]
+        seen = {k: v / np.maximum(solid, 1e-3) * clear + haze[k] * (1 - clear) / (1 - np.exp(-FOG * 34)) * 0.8 for k, v in light.items()}
+        if NIGHT:  # They keep more of their own colour than the walls do: small things have to be found.
+            own = {k: dusk(v) * 0.45 + v * 0.55 for k, v in seen.items()}
+            look = tone(film((own["amb"] * GAIN["amb"] + (own["city"] + seen["neon"]) * GAIN["city"] + seen["rose"] * GAIN["rose"] + seen["blue"] * GAIN["blue"]) * 1.25))
+        else:
+            look = film(seen["amb"] * (0.7 if "bench" in name else 0.95))  # The bench is in the sun.
+        save(f"{name[:-3]}-{MODE}-{name[-2:]}", np.concatenate([look, solid], -1))
+
+
+def finish(light, depth, save):
     high, wide = depth.shape
     unit = wide / 2560 if FORMAT == "desk" else wide / 1080 * 0.8
     depth = np.clip(depth, 0.5, 900)
@@ -150,6 +188,8 @@ def street():
         lit = light[name] * clear + air[name] * (0.8 if name in ("amb", "city") else 1.3)
         if name in ("amb", "city"):
             lit = dusk(lit)
+        if name == "city":  # Neon keeps its own colours, and comes on with the rest of the city.
+            lit = lit + light["neon"] * clear + air["neon"] * 0.8
         so_far = so_far + (lit + (0 if name == "amb" else bloom(lit, unit))) * GAIN[name]
         look = tone(film(so_far))
         save("dark" if name == "amb" else name, np.maximum(look - seen, 0))
@@ -158,7 +198,7 @@ def street():
 
 
 def letters():
-    for path in sorted(glob.glob(os.path.join(WORK, f"{FORMAT}-{MODE}-letter-*-0*.exr"))):
+    for path in sorted(glob.glob(os.path.join(WORK, f"{FORMAT}-{MODE}-letter-*.exr"))):
         char = os.path.basename(path).split("-letter-")[1][0]
         light, alpha = load(f"{FORMAT}-{MODE}-letter-{char}", "alpha")
         solid = np.clip(alpha, 0, 1)[..., None]
@@ -185,5 +225,5 @@ def letters():
         save(f"letter-{char}-lit", np.concatenate([(body * solid + spill * (1 - solid)) / np.maximum(full, 1e-4), full], -1))
 
 
-letters() if PART == "letters" else street()
+{"letters": letters, "live": live, "alive": alive}.get(PART, street)()
 print("graded", PART, FORMAT, MODE)

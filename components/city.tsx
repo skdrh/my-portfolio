@@ -5,10 +5,25 @@ import {useEffect, useRef} from "react";
 /** What each light adds to the street at night, in the order they come on. */
 const LIGHTS = ["dark", "city", "blue", "rose"];
 
+/** Who walks past, the furthest first. scripts/city/creatures.py made them. */
+const PASSERS_BY = ["rover", "drone", "robot", "cat"];
+
+/** One of them, and what the wet road shows of it. */
+function Creature({name}: {name: string}) {
+    return (
+        <div className={`creature ${name}`}>
+            <b className="wet"><i className="gait" /></b>
+            <b><i className="gait" /></b>
+        </div>
+    );
+}
+
 /**
  * The street the sign hangs in. The pictures are rendered by scripts/city, one
  * street under two skies. At night the light of the city and of the sign are
  * pictures of their own, laid over the dark one, so they can come on in turn.
+ * Then there is what keeps it alive: the screens in the office change, and cats
+ * and small robots have business in the street.
  */
 export function City() {
     const city = useRef<HTMLDivElement>(null);
@@ -60,6 +75,11 @@ export function City() {
                         <i key={name} className={`light-${name}`} />
                     ))}
                 </div>
+                <i className="live" />
+                <div className="alive">
+                    {PASSERS_BY.map((name) => <Creature key={name} name={name} />)}
+                </div>
+                <Creature name="bench" />
             </div>
             <div className="rain" />
             <div className="rain rain-near" />
