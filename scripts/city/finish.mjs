@@ -3,7 +3,7 @@
  *
  *   node scripts/city/finish.mjs <work folder>
  */
-import {existsSync, mkdirSync, readdirSync} from "node:fs";
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import sharp from "sharp";
@@ -62,17 +62,54 @@ report.push(...(await Promise.all(
     })),
 )));
 
-/* Cats and robots: every step side by side, for `.gait` in globals.css to run through. */
-for (const who of ["cat", "robot", "rover", "drone", "bench"]) {
-    for (const mode of ["day", "night"]) {
-        const steps = readdirSync(work).filter((file) => file.startsWith(`desk-alive-${who}-${mode}`)).sort();
-        if (!steps.length) continue;
-        const {width, height} = await sharp(join(work, steps[0])).metadata();
-        const {size} = await sharp({create: {width: width * steps.length, height, channels: 4, background: "#0000"}})
-            .composite(steps.map((file, i) => ({input: join(work, file), left: i * width, top: 0})))
-            .webp({quality: 82, alphaQuality: 90, effort: 6}).toFile(join(out, `${who}-${mode}.webp`));
-        report.push(kb(`${who}-${mode} x${steps.length}`, size));
+/*
+ * The cat: every clip is one sheet of pictures, packed in rows. `<format>-cat.json` says for each picture
+ * where it is on the sheet and where it goes in the street, and components/cat.tsx plays them.
+ */
+const SHEET = 1600;
+/** Smaller by whole fifths: every picture is first made a few empty pixels bigger, so that five of its pixels become exactly `fifths`. */
+const CATS = [["desk", "", 4], ["phone", "", 5], ["phone", "-small", 3]];
+for (const [format, small, fifths] of CATS) {
+    const files = readdirSync(work);
+    const clips = files.filter((file) => file.startsWith(`${format}-cat-`) && file.endsWith(".json")).map((file) => file.slice(format.length + 5, -5)).sort();
+    const book = {};
+    let total = 0;
+    for (const clip of clips) {
+        const {fps, frames} = JSON.parse(readFileSync(join(work, `${format}-cat-${clip}.json`), "utf8"));
+        for (const mode of ["day", "night"]) {
+            const pictures = files.filter((file) => file.startsWith(`${format}-${mode}-cat-${clip}-`) && file.endsWith(".png")).sort();
+            if (pictures.length !== frames.length) {
+                report.push(`${format}-cat-${clip}-${mode} has ${pictures.length} of ${frames.length} pictures`);
+                continue;
+            }
+            const cells = await Promise.all(pictures.map(async (file) => {
+                const {width, height} = await sharp(join(work, file)).metadata();
+                const [right, bottom] = [width, height].map((v) => (5 - (v % 5)) % 5);
+                const full = await sharp(join(work, file)).extend({right, bottom, background: "#0000"}).png().toBuffer();
+                const [w, h] = [width + right, height + bottom].map((v) => (v / 5) * fifths);
+                return {own: width, w, h, input: fifths === 5 ? full : await sharp(full).resize(w, h, {fit: "fill"}).png().toBuffer()};
+            }));
+            let [x, y, row] = [0, 0, 0];
+            const spots = cells.map(({w, h}) => {
+                if (x + w > SHEET) [x, y, row] = [0, y + row + 1, 0];
+                const spot = [x, y, w, h];
+                x += w + 1;
+                row = Math.max(row, h);
+                return spot;
+            });
+            // How wide the whole street is in pixels of these pictures.
+            const wide = (Math.round(cells[0].own / frames[0][2]) / 5) * fifths;
+            book.wide = wide;
+            book[clip] = {fps, at: frames.map(([left, top, , , footX, footY, lift, metre], k) => [...spots[k], ...[left, top, footX, footY, metre].map((v) => Math.round(v * wide * 10) / 10), Math.round(lift * 100)])};
+            const sheet = await sharp({create: {width: Math.max(...spots.map(([a, , w]) => a + w)), height: y + row, channels: 4, background: "#0000"}})
+                .composite(spots.map(([left, top], k) => ({input: cells[k].input, left, top}))).png().toBuffer();
+            const {size} = await sharp(sheet).webp({quality: 80, alphaQuality: 85, effort: 5}).toFile(join(out, `${format}-cat-${clip}-${mode}${small}.webp`));
+            total += size;
+        }
     }
+    if (!book.wide) continue;
+    writeFileSync(join(out, `${format}-cat${small}.json`), JSON.stringify(book));
+    report.push(kb(`${format}-cat${small} x${clips.length}`, total));
 }
 
 /* Film grain. It hides the steps in dark gradients, and a picture without any looks made. */

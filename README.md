@@ -44,17 +44,19 @@ letters and the rose of the dragon. That is why the lights can come on one after
 road lights up with them. The switch in the header (`components/lights.tsx`)
 lets the sun set or rise.
 
-The office at its end belongs to dragondevs. Its screens change, small robots work
-in it, and cats and robots cross the street: strips of pictures from
-`scripts/city`, moved by CSS alone. They stop when nobody looks, on slow machines
-and for people who asked for less motion.
+The office at its end belongs to dragondevs, and its screens change. One black cat
+lives in the street (`components/cat.tsx`). It is drawn picture by picture on a small
+canvas and has a mind instead of a loop: it looks at your pointer, washes, sleeps,
+stretches, and climbs down into the street and back up when it feels like it, or
+when you touch it. It rests when nobody looks, and only sits there for people who
+asked for less motion.
 
 It has to run on a cheap phone too. Only the sky you see is loaded first (the
 script in `app/layout.tsx` asks for it early), small phones and laptops get
 the `-small` pictures, and the rain lies on top of everything that stands still, so nothing
 under it is drawn again. If a machine is still slow, `components/city.tsx`
-times its own frames and lets go of the rain, the screens and the robots, and if
-that is not enough of the cats too.
+times its own frames and lets go of the rain, the screens and the steam, and if
+that is not enough the cat stays where it sits.
 
 `components/wall.tsx` hangs the things you can touch in front of it. The five
 letters are pictures of their own, placed by the outlines in `data/glyphs.ts`,

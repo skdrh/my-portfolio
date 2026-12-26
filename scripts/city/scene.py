@@ -5,8 +5,8 @@ The city behind the headline, built and lit in Blender. One street, two skies.
 
 `part` is `street` (everything but the five letters), `fog` (only the lit air),
 `letters` (each letter alone, so that the page can drop them), `live` (the
-office again, with something else on every screen) or `alive` (cats and
-robots, one step at a time). Metres, x to
+office again, with something else on every screen) or `cat` (the cat, one
+picture for every moment of everything it does). Metres, x to
 the right, y down the street, z up. At night every kind of light is rendered on
 its own (`amb`, `city`, `rose`, `blue`), so the page can switch them on one
 after another. grade.py turns the result into pictures. See README.md in this
@@ -19,8 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *  # noqa: E402,F403
 import hq  # noqa: E402
-from cats import cat  # noqa: E402
-from creatures import drone, robot, rover  # noqa: E402
+import motion  # noqa: E402
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 LEFT, RIGHT = -6.6, 5.4  # The two walls of the canyon.
@@ -631,37 +630,11 @@ def letters():
 
 # The part of the picture `live` renders again: left, right, bottom and top. Whole pixels, or it would jump.
 OFFICE = {"desk": (0.5, 0.75, 0.325, 1.0), "phone": (0.1, 0.575, 0.4, 0.74)}[FORMAT]
-# Who moves: how far off, how high, how far to the side the picture is taken, the room it needs (wide, high,
-# below its feet) in metres, how many pictures one round takes, and how to pose it.
-ALIVE = {
-    "cat": (14.0, 0.0, 2.6, (0.86, 0.56, 0.05), 12, lambda at, turn, t: cat(at, turn, "walk", t, "white")),
-    "robot": (19.0, 0.0, 3.2, (0.86, 1.12, 0.05), 16, lambda at, turn, t: robot(at, turn, "walk", t, 1, 0.75, umbrella=NIGHT)),
-    "rover": (24.0, 0.0, 4.0, (0.80, 1.00, 0.05), 10, lambda at, turn, t: rover(at, turn, t)),
-    "drone": (22.0, 5.75, 3.6, (0.86, 0.50, 0.22), 2, lambda at, turn, t: drone(at, turn, t)),
-    "bench": (11.9, 0.64, -2.72, (0.66, 0.56, 0.05), 16, lambda at, turn, t: cat(at, -0.75, "sit", t, "black")),
-}
 
 
-def alive(name, apart):
-    """Everyone alone, in the light of the street. app/globals.css has the places this prints, and lets them walk."""
-    for ob in scene.objects:
-        ob.visible_camera = False
-    ahead = math.atan2(ACROSS.y, ACROSS.x)
-    for who, (depth, z, side, (w, h, under), steps, pose) in ALIVE.items():
-        if "ONLY" in os.environ and who not in os.environ["ONLY"]:
-            continue
-        at = EYE + AHEAD * depth + ACROSS * side
-        at.z = z
-        across, up = w * FOCAL / depth, h * FOCAL / depth * WIDE / HIGH
-        left = 0.5 + side * FOCAL / depth - across / 2
-        low = 1 - HORIZON + (z - under - EYE.z) * FOCAL / depth * WIDE / HIGH
-        crop(left, left + across, low, low + up)
-        print(f"PLACE {who}: left {left * 100:.2f}% top {(1 - low - up) * 100:.2f}% width {across * 100:.3f}% height {up * 100:.3f}%")
-        for step in range(steps):
-            them = pose(at, ahead, step / steps)
-            render(f"{name}-alive-{who}-{step:02d}", apart, "Alpha")
-            for ob in them:
-                bpy.data.objects.remove(ob)
+def cat(name, apart):
+    """The cat alone, in the light of the street. motion.py says what it does, and writes down where every picture goes."""
+    motion.film(name, lambda out: render(out, apart, "Alpha"))
 
 
 if __name__ == "__main__":
@@ -671,6 +644,7 @@ if __name__ == "__main__":
     hq.office()
     hq.signboard(BRIDGE)
     hq.street()
+    motion.perch()
     wires()
     pier()
     our_sign()
@@ -678,7 +652,7 @@ if __name__ == "__main__":
     build_heaps()
     sky()
     camera()
-    apart = setup(NIGHT, PART in ("letters", "alive"))
+    apart = setup(NIGHT, PART in ("letters", "cat"))
     name = f"{FORMAT}-{MODE}"
     if PART == "letters":
         for ob in scene.objects:
@@ -694,8 +668,11 @@ if __name__ == "__main__":
             render(f"{name}-letter-{char}", apart, "Alpha")
             for ob in mine:
                 ob.visible_camera = False
-    elif PART == "alive":
-        alive(name, apart)
+    elif PART == "cat":
+        for mine, _ in shown.values():
+            for ob in mine:
+                ob.visible_camera = False
+        cat(name, apart)
     elif PART == "fog":
         fog()
         render(f"{name}-fog", apart)

@@ -61,11 +61,18 @@ function tie(M: Matter, w: World, body: MatterNS.Body, at: Point) {
     M.Composite.add(w.engine.world, w.drag);
 }
 
+/** Off the sign it goes: from here on it has no power. At night you see it die (app/globals.css). */
+function unhook(M: Matter, {body, el}: Piece) {
+    M.Body.setStatic(body, false);
+    el.dataset.dead = "";
+}
+
 function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
     const {el, body} = piece;
     el.style.willChange = "";
     if (!animate) {
         el.style.transform = "";
+        delete el.dataset.dead;
         return;
     }
     // Unwind whole turns so a letter takes the short way home.
@@ -76,7 +83,10 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
     el.style.transform = "translate(0px, 0px) rotate(0rad)";
     window.setTimeout(() => {
         el.classList.remove("settling");
-        if (!busyAgain()) el.style.transform = "";
+        if (busyAgain()) return;
+        el.style.transform = "";
+        // Back on its hooks, it lights up again.
+        delete el.dataset.dead;
     }, 800);
 }
 
@@ -214,7 +224,8 @@ export function Wall() {
         Events.on(engine, "afterUpdate", () => {
             while (knocked.length) {
                 const body = knocked.pop();
-                if (body?.isStatic) Body.setStatic(body, false);
+                const piece = pieces.find((p) => p.body === body);
+                if (piece?.body.isStatic) unhook(M, piece);
             }
         });
 
@@ -240,10 +251,11 @@ export function Wall() {
         const w = build();
         if (!w || id !== run.current) return;
         setFallen(true);
-        w.pieces.forEach(({body}, i) => {
+        w.pieces.forEach((piece, i) => {
+            const {body} = piece;
             window.setTimeout(() => {
                 if (id !== run.current || !body.isStatic) return;
-                M.Body.setStatic(body, false);
+                unhook(M, piece);
                 M.Body.setVelocity(body, {x: (Math.random() - 0.65) * 7, y: -Math.random() * 5});
                 M.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.3);
                 play();
@@ -294,7 +306,7 @@ export function Wall() {
 
         const box = root.getBoundingClientRect();
         const point = {x: at.x - box.left, y: at.y - box.top};
-        if (piece.body.isStatic) M.Body.setStatic(piece.body, false);
+        if (piece.body.isStatic) unhook(M, piece);
         setFallen(true);
         if (!released) {
             tie(M, w, piece.body, point);

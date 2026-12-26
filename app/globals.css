@@ -386,42 +386,15 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .city-ready .live { background-image: url("/city/phone-live-day.avif"); }
 [data-lights="off"] .city-ready .live { background-image: url("/city/phone-live-night.avif"); }
 
-/*
- * Cats and robots. Each stands `--far` metres down the street on the height
- * `--at`, in a cell of `--w` by `--h` metres with `--under` of it below its feet: ALIVE
- * in scene.py has the same numbers, and `--big` is what they grew since. `--lens` and `--horizon` are those of the
- * camera in kit.py, so everything ends up as big and as low as it would really be.
- * They come out from behind the wall on the right (`--edge`), and go back there.
- */
-.street { --lens: 1.1; --horizon: 0.56; --edge: 0.557; }
-.city .alive { right: auto; width: calc(var(--edge) * 100%); overflow: hidden; }
-.city .creature {
-    --m: calc(var(--fit) * var(--lens) / var(--far));
-    --foot: calc(var(--fit) / (var(--picture)) * var(--horizon) + var(--m) * (1.75 - var(--at)));
-    inset: auto;
-    left: 0;
-    top: calc(var(--foot) + var(--m) * var(--big) * (var(--under) - var(--h)));
-    width: calc(var(--m) * var(--big) * var(--w));
-    height: calc(var(--m) * var(--big) * var(--h));
-    transform: translateX(calc(var(--fit) * var(--edge)));
-}
-.creature b { position: absolute; inset: 0; overflow: hidden; }
-.city .gait { right: auto; width: calc(var(--steps) * 100%); }
-.creature .wet { top: calc(100% - 200% * var(--under) / var(--h)); bottom: auto; height: 100%; scale: 1 -1; opacity: 0.12; mask: linear-gradient(transparent 45%, #000); }
-[data-lights="off"] .creature .wet { opacity: 0.3; }
-/* Where it touches the ground. */
-.creature::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: calc(100% * var(--under) / var(--h) - 4%); height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
-.cat { --big: 1.6; --far: 14; --at: 0; --w: 0.86; --h: 0.56; --under: 0.05; --steps: 12; --to: 0.1; --pace: 0.5s; --round: 31s; --start: 3s; --day: url("/city/cat-day.webp"); --night: url("/city/cat-night.webp"); }
-.robot { --big: 1.7; --far: 19; --at: 0; --w: 0.86; --h: 1.12; --under: 0.05; --steps: 16; --to: 0.17; --pace: 0.95s; --round: 43s; --start: 9s; --day: url("/city/robot-day.webp"); --night: url("/city/robot-night.webp"); }
-.rover { --big: 1.6; --far: 24; --at: 0; --w: 0.8; --h: 1; --under: 0.05; --steps: 10; --to: 0.2; --pace: 0.2s; --round: 53s; --start: 21s; --day: url("/city/rover-day.webp"); --night: url("/city/rover-night.webp"); }
-.drone { --big: 1.9; --far: 22; --at: 5.75; --w: 0.86; --h: 0.5; --under: 0.22; --steps: 2; --to: 0.14; --pace: 0.09s; --round: 37s; --start: 14s; --day: url("/city/drone-day.webp"); --night: url("/city/drone-night.webp"); }
-.bench { --big: 1.1; --far: 11.9; --at: 0.64; --w: 0.66; --h: 0.56; --under: 0.05; --steps: 16; --pace: 4.2s; --day: url("/city/bench-day.webp"); --night: url("/city/bench-night.webp"); }
-.drone .wet, .drone::before, .bench .wet { display: none; }
-/* On a phone the bench is out of sight, so that cat sits on the wall instead. */
-.city .bench { --far: 4.75; --at: 3.24; transform: translateX(calc(var(--fit) * 0.8)); }
-.city-ready .gait { background-image: var(--day); }
-[data-lights="off"] .city-ready .gait { background-image: var(--night); }
-.city:not(.city-ready) .creature, .city-calm :is(.rover, .drone, .robot, .live), .city-still .creature { display: none; }
+/* The cat: components/cat.tsx puts it where it is, and draws it. */
+.city .cat { position: absolute; }
+
+/* Steam: three puffs that rise, spread and thin out, one after the other. `--x` and `--y` are where it comes from. */
+.city .steam { --x: 27.9%; --y: 60.7%; --puff: 5.4%; inset: auto; left: calc(var(--x) - var(--puff) / 2); top: var(--y); width: var(--puff); aspect-ratio: 1; opacity: 0.3; }
+.city .steam-coffee { --x: 11.5%; --y: 55.8%; --puff: 1.5%; opacity: 0.45; }
+.steam b { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(226 236 245 / 0.75), rgb(226 236 245 / 0.25) 55%, transparent); opacity: 0; }
+[data-lights="off"] .city .steam { opacity: 0.2; }
+.city:not(.city-ready) .steam, .city-calm :is(.live, .steam) { display: none; }
 
 /* The words stand on the road, which is dark under either sky. */
 .words { --ink: #f4f7fb; --ground: #10181f; position: relative; z-index: 5; color: var(--ink); }
@@ -477,6 +450,8 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .city:not(.city-ready) + .stage .off, [data-lights="off"] .city:not(.city-ready) + .stage .day, .lit { display: none; }
 [data-lights="off"] .stage :is(.off, .lit) { display: block; }
 [data-lights="off"] .day { opacity: 0; }
+/* Only what hangs on the sign has power. */
+.letter[data-dead] .lit { opacity: 0; }
 
 /* The eye burns: 32 frames in a row behind a window, from scripts/bake-fire.mjs. */
 .eye { position: absolute; left: 45.242%; top: 15.731%; width: 6.651%; height: 3.084%; overflow: hidden; transform-origin: 38% 73.5%; scale: 0.74; }
@@ -552,13 +527,8 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     .city .live { left: 50%; top: 0; width: 25%; height: 67.5%; }
     .city-ready .live { background-image: url("/city/desk-live-day.avif"); }
     [data-lights="off"] .city-ready .live { background-image: url("/city/desk-live-night.avif"); }
-    .street { --lens: 0.72; --horizon: 0.61; --edge: 0.745; }
-    /* Not behind the headline. */
-    .cat { --big: 1.2; --to: 0.625; --round: 17s; }
-    .robot { --big: 1.35; --to: 0.555; --round: 37s; }
-    .rover { --big: 1.3; --to: 0.52; }
-    .drone { --big: 1.6; --to: 0.505; }
-    .city .bench { --far: 11.9; --at: 0.64; transform: translateX(calc(var(--fit) * 0.3154)); }
+    .city .steam { --x: 58.4%; --y: 72%; --puff: 3.6%; }
+    .city .steam-coffee { --x: 48.4%; --y: 60.5%; --puff: 0.95%; }
     .sign { left: 2.8%; top: 15.5%; width: 49%; }
     .off { --sheet: url("/city/desk-letters-off.avif"); }
     .day { --sheet: url("/city/desk-letters-day.avif"); }
@@ -572,14 +542,16 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 /* The other screens stay for a while, and then the first ones are back. */
 @keyframes channel { 0%, 46% { opacity: 0; } 49%, 96% { opacity: 1; } 100% { opacity: 0; } }
 /* Out, look around, and home. All of them are drawn walking to the right. */
-@keyframes stroll {
-    0% { transform: translateX(calc(var(--fit) * var(--edge))) scaleX(-1); }
-    33% { transform: translateX(calc(var(--fit) * var(--to))) scaleX(-1); }
-    33.6% { transform: translateX(calc(var(--fit) * var(--to))) scaleX(1); }
-    66.6%, 100% { transform: translateX(calc(var(--fit) * var(--edge))) scaleX(1); }
+@keyframes puff {
+    0% { opacity: 0; transform: translate(0, -20%) scale(0.5, 0.35); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translate(45%, -330%) scale(2.1, 2.5); }
 }
-@keyframes hover { 50% { translate: 0 -0.35rem; } }
 @keyframes ignite { 0% { opacity: 0; } 14% { opacity: 0.55; } 19% { opacity: 0; } 42% { opacity: 0.85; } 49% { opacity: 0.12; } 74% { opacity: 1; } 82% { opacity: 0.6; } 88% { opacity: 1; } }
+/* A letter that came off has no wire: what is left in it stutters out. */
+@keyframes die { 0% { opacity: 1; } 6% { opacity: 0.2; } 11% { opacity: 0.9; } 18% { opacity: 0.1; } 34% { opacity: 0.65; clip-path: inset(0 0 48% 0); } 41% { opacity: 0; } 58% { opacity: 0.4; clip-path: inset(55% 0 0 0); } 64% { opacity: 0.08; } 78% { opacity: 0.25; clip-path: inset(40% 0 38% 0); } 84%, 100% { opacity: 0; } }
+/* And once in a while a wire touches something: a few of its tubes try again, for a blink. */
+@keyframes short { 0%, 100% { opacity: 0; } 1% { opacity: 0.5; clip-path: inset(30% 0 52% 0); } 1.8% { opacity: 0; } 2.6% { opacity: 0.32; clip-path: inset(30% 0 40% 0); translate: 1.5px 0; } 3.4% { opacity: 0; translate: 0 0; } 5% { opacity: 0.4; clip-path: inset(62% 0 18% 0); } 5.6% { opacity: 0; } }
 /* A tube with a loose wire. Never the whole picture, and never deep, so it is safe to look at. */
 @keyframes loose { 0%, 91%, 93.4%, 96%, 100% { opacity: 1; } 92% { opacity: 0.25; } 92.6% { opacity: 0.8; } 94.4% { opacity: 0.4; } }
 
@@ -587,9 +559,9 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     /* Thirty steps a second, both in step: looks like film, and costs half. */
     .city:not(.city-away) .rain { --tile: 512px; animation: fall 0.66s steps(20) infinite; }
     .city:not(.city-away) .rain-near { --tile: 860px; }
-    .city-ready:not(.city-away) .gait { animation: burn var(--pace) steps(var(--steps)) infinite; }
-    .city-ready:not(.city-away) .alive .creature { animation: stroll var(--round) linear var(--start) infinite; }
-    .city-ready:not(.city-away) .drone b { animation: hover 2.6s ease-in-out infinite; }
+    .city-ready:not(.city-away) .steam b { animation: puff 5.4s linear infinite; }
+    .steam b:nth-child(2) { animation-delay: 1.7s !important; }
+    .steam b:nth-child(3) { animation-delay: 3.6s !important; }
     .city-ready:not(.city-away):not(.city-calm) .live { animation: channel 19s linear 5s infinite; }
     /*
      * Power on: the street first. The sign hangs there dark, then its frame
@@ -605,6 +577,7 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     [data-lights="off"] .light-rose { animation: ignite 1s steps(1) calc(var(--wait) + 2.1s) backwards; }
     [data-lights="off"] .lit { animation: ignite 0.9s steps(1) calc(var(--wait) + 0.7s + var(--i) * 0.24s) backwards; }
     [data-lights="off"] .letter-r .lit { animation: ignite 1.4s steps(1) calc(var(--wait) + 1.5s) backwards, loose 9s steps(1) 5s infinite; }
+    [data-lights="off"] .letter[data-dead] .lit { animation: die 1.1s steps(1) both, short 7.3s steps(1) calc(2.4s + var(--i) * 1.37s) infinite; }
     [data-lights="off"] .eye { animation: appear 0.25s calc(var(--wait) + 3s) backwards; }
     .eye span { animation: burn 1.9s steps(32) infinite; }
 }

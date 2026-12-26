@@ -1,7 +1,7 @@
 """
 Turns what scene.py rendered into pictures: wet air, glow, then film.
 
-    <blender>/4.5/python/bin/python.exe scripts/city/grade.py <work> <street|letters|live|alive> <night|day> <desk|phone>
+    <blender>/4.5/python/bin/python.exe scripts/city/grade.py <work> <street|letters|live|cat> <night|day> <desk|phone>
 
 Night comes out as a stack. `dark` is the city with the power out; `city`,
 `rose` and `blue` are what each light adds to the ones before it, so laying
@@ -148,26 +148,24 @@ def live():
     finish(light, depth, keep)
 
 
-def alive():
-    """Cats and robots, each step cut out of the street, with the air between them and you in front."""
+def cat():
+    """The cat, moment by moment, cut out of the street, with the air between it and you in front."""
     air, _ = load(f"{FORMAT}-{MODE}-fog", "depth")
     haze = {k: v[int(v.shape[0] * 0.58):int(v.shape[0] * 0.66), int(v.shape[1] * 0.55):int(v.shape[1] * 0.7)].mean((0, 1)) for k, v in air.items()}
-    far = {"cat": 14.0, "robot": 19.0, "rover": 24.0, "drone": 22.0, "bench": 11.9}  # ALIVE in scene.py.
-    for path in sorted(glob.glob(os.path.join(WORK, f"{FORMAT}-{MODE}-alive-*.exr"))):
-        name = os.path.basename(path).split(f"{MODE}-")[1].rsplit("-", 1)[0]
-        light, alpha = load(f"{FORMAT}-{MODE}-{name}", "alpha")
-        clear = np.exp(-FOG * far[name.split("-")[1]])
-        cats = "cat" in name or "bench" in name
-        veil = 0.12 if cats and NIGHT else 0.8  # Fog turns black fur grey.
+    clear = np.exp(-FOG * {"desk": 14.6, "phone": 5.7}[FORMAT])  # CABINET in motion.py.
+    veil = 0.12 if NIGHT else 0.8  # Fog turns black fur grey.
+    for path in sorted(glob.glob(os.path.join(WORK, f"{FORMAT}-{MODE}-cat-*.exr"))):
+        name = os.path.basename(path)[:-4].rsplit("-", 1)[0]
+        light, alpha = load(name, "alpha")
         solid = np.clip(alpha, 0, 1)[..., None]
         seen = {k: v / np.maximum(solid, 1e-3) * clear + haze[k] * (1 - clear) / (1 - np.exp(-FOG * 34)) * veil for k, v in light.items()}
-        if NIGHT:  # They keep more of their own colour than the walls do: small things have to be found.
+        if NIGHT:  # It keeps more of its own colour than the walls do: small things have to be found.
             own = {k: dusk(v) * 0.45 + v * 0.55 for k, v in seen.items()}
-            look = tone(film((own["amb"] * GAIN["amb"] + (own["city"] + seen["neon"]) * GAIN["city"] + seen["rose"] * GAIN["rose"] + seen["blue"] * GAIN["blue"]) * (3.0 if cats else 1.25)))
+            look = tone(film((own["amb"] * GAIN["amb"] + (own["city"] + seen["neon"]) * GAIN["city"] + seen["rose"] * GAIN["rose"] + seen["blue"] * GAIN["blue"]) * 2.4))
         else:
-            # The bench is in the sun. The road is in the blue shade, where a white cat still has to look white.
-            look = film(seen["amb"] * (0.7 if "bench" in name else np.array([1.3, 1.1, 0.88]) if "cat" in name else 0.95))
-        save(f"{name[:-3]}-{MODE}-{name[-2:]}", np.concatenate([look, solid], -1))
+            # In the shade of the street everything is blue. White fur still has to look white.
+            look = film(seen["amb"] * (np.array([1.25, 1.08, 0.92]) if FORMAT == "desk" else 0.95))
+        save(name.split("-", 1)[1], np.concatenate([look, solid], -1))
 
 
 def finish(light, depth, save):
@@ -228,5 +226,5 @@ def letters():
         save(f"letter-{char}-lit", np.concatenate([(body * solid + spill * (1 - solid)) / np.maximum(full, 1e-4), full], -1))
 
 
-{"letters": letters, "live": live, "alive": alive}.get(PART, street)()
+{"letters": letters, "live": live, "cat": cat}.get(PART, street)()
 print("graded", PART, FORMAT, MODE)
