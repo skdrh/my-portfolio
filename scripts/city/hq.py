@@ -469,4 +469,4 @@ def street():
     prop("cardboard_box_01", (MID - 3.75, FRONT - 1.6, 0.05), 1.3, 0.85)
     prop("korean_public_payphone_01", (LEFT + 0.2, 18.4, 1.15), math.pi / 2)
     prop("WetFloorSign_01", (MID + 2.2, FRONT - 1.9, 0.0), 0.5)
-    prop("water_manhole_cover", (MID - 0.6, 20.5, -0.01), 0.7, 1.25)  # `.steam-road` in app/globals.css comes out of it.
+    prop("water_manhole_cover", (MID - 0.6, 20.5, -0.078), 0.7, 1.25)  # Let into the road. `.steam-road` in app/globals.css comes out of it.

@@ -1,7 +1,7 @@
 /**
  * Packs the graded pictures for the page.
  *
- *   node scripts/city/finish.mjs <work folder>
+ *   node scripts/city/finish.mjs <work folder> [street|cat]
  */
 import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from "node:fs";
 import {join, resolve} from "node:path";
@@ -11,6 +11,7 @@ import sharp from "sharp";
 const work = resolve(process.argv[2] ?? "city-work");
 const out = fileURLToPath(new URL("../../public/city/", import.meta.url));
 mkdirSync(out, {recursive: true});
+const only = process.argv[3];
 
 /** Name, widest it is ever needed, and quality. The light of the sign is soft, so it ships small. */
 const PICTURES = [
@@ -31,7 +32,7 @@ const PICTURES = [
 ];
 const kb = (name, size) => `${name.padEnd(20)} ${Math.round(size / 1024)} KB`;
 const report = await Promise.all(
-    PICTURES.filter(([name]) => existsSync(join(work, `${name}.png`))).map(async ([name, width, quality]) => {
+    PICTURES.filter(([name]) => only !== "cat" && existsSync(join(work, `${name}.png`))).map(async ([name, width, quality]) => {
         const pack = async (wide, to) => (await sharp(join(work, `${name}.png`)).resize({width: wide, withoutEnlargement: true}).avif({quality, effort: 6, chromaSubsampling: "4:4:4"}).toFile(join(out, `${to}.avif`))).size;
         const size = await pack(width, name);
         // Small laptops and cheap phones get a small one: less than half of the pixels to fetch and unpack.
@@ -69,7 +70,7 @@ report.push(...(await Promise.all(
 const SHEET = 1600;
 /** Smaller by whole fifths: every picture is first made a few empty pixels bigger, so that five of its pixels become exactly `fifths`. */
 const CATS = [["desk", "", 4], ["phone", "", 5], ["phone", "-small", 3]];
-for (const [format, small, fifths] of CATS) {
+for (const [format, small, fifths] of only === "street" ? [] : CATS) {
     const files = readdirSync(work);
     const clips = files.filter((file) => file.startsWith(`${format}-cat-`) && file.endsWith(".json")).map((file) => file.slice(format.length + 5, -5)).sort();
     const book = {};
@@ -103,7 +104,7 @@ for (const [format, small, fifths] of CATS) {
             book[clip] = {fps, at: frames.map(([left, top, , , footX, footY, lift, metre], k) => [...spots[k], ...[left, top, footX, footY, metre].map((v) => Math.round(v * wide * 10) / 10), Math.round(lift * 100)])};
             const sheet = await sharp({create: {width: Math.max(...spots.map(([a, , w]) => a + w)), height: y + row, channels: 4, background: "#0000"}})
                 .composite(spots.map(([left, top], k) => ({input: cells[k].input, left, top}))).png().toBuffer();
-            const {size} = await sharp(sheet).webp({quality: 80, alphaQuality: 85, effort: 5}).toFile(join(out, `${format}-cat-${clip}-${mode}${small}.webp`));
+            const {size} = await sharp(sheet).webp({quality: 68, alphaQuality: 72, effort: 6}).toFile(join(out, `${format}-cat-${clip}-${mode}${small}.webp`));
             total += size;
         }
     }

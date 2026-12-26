@@ -508,8 +508,8 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 @media (min-width: 45rem) { .wall { min-height: max(100svh, 138vw); } }
 
 @media (min-aspect-ratio: 11/10) {
-    /* The words are on the left, so the wall on the right keeps its light. */
-    .shade { mask: linear-gradient(to right, #000 58%, transparent 80%); }
+    /* The words are on the left, so the road where the cat walks and the wall on the right keep their light. */
+    .shade { mask: linear-gradient(to right, #000 48%, transparent 66%); }
     .wall { min-height: clamp(min(36rem, 56.25vw), 100svh - 1.5rem, 57vw); }
     .city, .stage { --picture: 2560 / 1440; --at-x: 0.5; --at-y: 0.3; }
     .city .street-day { background-image: url("/city/desk-day.avif"); }
