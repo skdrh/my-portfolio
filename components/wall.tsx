@@ -96,8 +96,6 @@ export function Wall() {
     const world = useRef<World | null>(null);
     const run = useRef(0);
     const [fallen, setFallen] = useState(false);
-    const [torn, setTorn] = useState(false);
-    const [copy, setCopy] = useState(0);
 
     const load = useCallback(async () => {
         matter.current ??= (await import("matter-js")).default as Matter;
@@ -349,9 +347,13 @@ export function Wall() {
                         ))}
                     </div>
                     <a href="#say-hi" className="hi" aria-label="Say hi" data-ledge draggable={false} onClick={glide} />
-                    <Poster key={copy} onTear={() => setTorn(true)} />
+                    <Poster />
                 </div>
             </div>
+
+            {/* What is torn off the poster falls in front of everything, and then lies behind the words. */}
+            <div className="litter" aria-hidden />
+            <div className="litter in-air" aria-hidden />
 
             <div className="words gutter mt-auto grid items-end gap-5 pb-8 md:grid-cols-[1fr_auto] md:gap-6 md:pb-10">
                 <h1
@@ -360,25 +362,11 @@ export function Wall() {
                 >
                     I&rsquo;m Salman Khan. Bring me a real problem and I&rsquo;ll hand you back a real product.
                 </h1>
-                <div className="flex flex-wrap gap-3 md:justify-end">
-                    {torn && (
-                        <button
-                            type="button"
-                            className="btn"
-                            onClick={() => {
-                                setCopy(copy + 1);
-                                setTorn(false);
-                            }}
-                        >
-                            New poster
-                        </button>
-                    )}
-                    <button type="button" className="btn btn-loose" onClick={() => (fallen ? putBack() : void knockDown())}>
-                        <span className="screw" aria-hidden />
-                        {fallen ? "Put the sign back up" : "Knock the sign down"}
-                        <span className="screw" aria-hidden />
-                    </button>
-                </div>
+                <button type="button" className="btn btn-loose justify-self-start" onClick={() => (fallen ? putBack() : void knockDown())}>
+                    <span className="screw" aria-hidden />
+                    {fallen ? "Put the sign back up" : "Knock the sign down"}
+                    <span className="screw" aria-hidden />
+                </button>
             </div>
         </section>
     );

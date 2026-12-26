@@ -469,12 +469,13 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
  * The photo: a black and white poster (scripts/city/photo.mjs) pasted on the
  * wall. It tears: see components/poster.tsx.
  */
-.poster { position: absolute; left: 66.6%; top: 43.9%; width: 28.4%; aspect-ratio: 1000 / 1300; pointer-events: auto; touch-action: none; cursor: grab; perspective: 60rem; }
+.poster { position: absolute; left: 66.6%; top: 43.9%; width: 28.4%; aspect-ratio: 1000 / 1300; pointer-events: auto; touch-action: none; cursor: grab; }
 .poster.pulled { z-index: 15; }
 /* What the poster before this one left behind. Nobody sees it until this one tears. */
 .poster.near, .poster.touched { --old: url("/poster-old.webp"); }
 .poster::before { content: ""; position: absolute; inset: 0; rotate: 0.8deg; background: var(--old, none) 0 0 / 100% 100%; opacity: 0; filter: brightness(var(--dim)); transition: opacity 0.3s; }
 .poster.touched::before { opacity: 1; }
+[data-lights="off"] .poster::before { filter: brightness(0.5); }
 .print { position: absolute; inset: 0; display: block; pointer-events: none; rotate: 0.8deg; animation: slap 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s backwards; }
 /* Paper on a wall: hardly any shadow. */
 .print :is(img, .paper) { position: absolute; filter: brightness(var(--dim)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.5)); }
@@ -483,9 +484,14 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .paper { left: -60%; top: calc(-60% / 1.3); width: 220%; height: calc(100% + 120% / 1.3); }
 .touched .print img { visibility: hidden; }
 /* It has no lamp of its own, so at night it is as dark as the wall. */
-.poster { --dim: 1; }
-[data-lights="off"] .poster { --dim: 0.74; }
-.scrap { position: absolute; z-index: 16; pointer-events: none; transform-style: preserve-3d; will-change: transform; }
+.wall { --dim: 1; }
+[data-lights="off"] .wall { --dim: 0.74; }
+/* Under it, on the wall, where nothing else has to move for it. */
+.poster .btn { position: absolute; left: 50%; top: calc(100% + 0.7rem); translate: -50% 0; white-space: nowrap; }
+/* On the street, behind the words. On its way there it is in front of everything. */
+.litter { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; perspective: 80rem; perspective-origin: 85% 50%; }
+.in-air { z-index: 21; }
+.scrap { position: absolute; pointer-events: none; transform-style: preserve-3d; will-change: transform; }
 .scrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; filter: brightness(var(--dim)); }
 .scrap .back { transform: rotateY(180deg) scaleX(-1); }
 /* On the ground it lies flat, gets wet, and stops costing anything. */

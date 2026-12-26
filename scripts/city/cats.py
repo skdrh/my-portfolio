@@ -153,10 +153,10 @@ def _sit(phase):
         ]
     # The tail lies still, and then its end does not.
     flick = 0.5 + 0.5 * math.sin(w)
-    pts, p, a = [], V(-0.130, -0.030, 0.026), -2.2
+    pts, p, a = [], V(-0.128, -0.034, 0.026), -2.0
     for k in range(13):
         pts.append(V(p[0], p[1], 0.017 + 0.085 * flick * max(0.0, (k - 5) / 7) ** 1.7 + (0.010 if k == 0 else 0)))
-        a += 0.02 + 0.05 * math.sin(w - 0.4) * (k / 12)
+        a += 0.13 + 0.05 * math.sin(w - 0.4) * (k / 12)
         p = p + 0.0225 * V(math.cos(a), math.sin(a), 0)
     _tail(s, pts)
     look = 0.6 * max(0.0, math.sin(w - 0.8)) ** 2

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {type PointerEvent, useCallback, useEffect, useRef} from "react";
+import {type PointerEvent, useCallback, useEffect, useRef, useState} from "react";
 
 type Point = {x: number; y: number};
 /** One step of a tear: the two edges of the strip, and how far the white inside of the paper shows. */
@@ -108,14 +108,29 @@ function cut(c: CanvasRenderingContext2D, t: Tear) {
  * Until someone touches it, it is a picture and nothing else. Then the picture
  * is copied to a canvas, and frames are drawn only while paper moves.
  */
-export function Poster({onTear}: {onTear: () => void}) {
+export function Poster() {
     const root = useRef<HTMLDivElement>(null);
     const sheet = useRef<Sheet | null>(null);
+    const [torn, setTorn] = useState(false);
+    const [copy, setCopy] = useState(0);
 
-    useEffect(() => () => {
-        if (sheet.current) cancelAnimationFrame(sheet.current.frame);
+    /** Everything that was made of the old one is gone. */
+    const sweep = useCallback(() => {
+        const s = sheet.current;
         sheet.current = null;
+        if (!s) return;
+        cancelAnimationFrame(s.frame);
+        s.stage.remove();
+        s.scraps.forEach(({el}) => el.remove());
     }, []);
+    useEffect(() => sweep, [sweep]);
+
+    const paste = () => {
+        sweep();
+        root.current?.classList.remove("touched");
+        setCopy(copy + 1);
+        setTorn(false);
+    };
 
     /** From picture to paper. */
     const touch = () => {
@@ -195,9 +210,9 @@ export function Poster({onTear}: {onTear: () => void}) {
 
     /** The strip is off. It becomes a thing of its own, with a front and a back. */
     const free = (s: Sheet, t: Tear): Scrap | null => {
-        const el = root.current;
+        const litter = root.current?.closest(".wall")?.querySelector(".in-air");
         const c = s.paper.getContext("2d");
-        if (!el || !c) return null;
+        if (!root.current || !litter || !c) return null;
         lift(s, t);
         c.setTransform(s.k, 0, 0, s.k, 0, 0);
         cut(c, t);
@@ -210,7 +225,8 @@ export function Poster({onTear}: {onTear: () => void}) {
 
         const scrap = document.createElement("div");
         scrap.className = "scrap";
-        scrap.style.cssText = `left:${(x / s.w) * 100}%;top:${(y / s.h) * 100}%;width:${(w / s.w) * 100}%;height:${(h / s.h) * 100}%`;
+        const [from, to] = [root.current.getBoundingClientRect(), litter.getBoundingClientRect()];
+        scrap.style.cssText = `left:${from.left - to.left + x}px;top:${from.top - to.top + y}px;width:${w}px;height:${h}px`;
         for (const side of ["back", "front"]) {
             const face = canvas(w * s.k, h * s.k);
             const f = face.getContext("2d");
@@ -224,7 +240,7 @@ export function Poster({onTear}: {onTear: () => void}) {
             face.className = side;
             scrap.append(face);
         }
-        el.append(scrap);
+        litter.append(scrap);
         const far = 2 * ((t.tip.x - x - w / 2) * t.way.x + (t.tip.y - y - h / 2) * t.way.y);
         const made: Scrap = {
             el: scrap,
@@ -249,11 +265,10 @@ export function Poster({onTear}: {onTear: () => void}) {
 
     /** Paper falls slowly when it lies flat on the air, fast on its edge, and slides to the side in between. */
     const fall = useCallback((s: Sheet) => {
-        const el = root.current;
-        const wall = el?.closest(".wall");
-        if (s.frame || !el || !wall) return;
-        const box = el.getBoundingClientRect();
-        const ground = ((wall.getBoundingClientRect().bottom - box.top) * s.w) / box.width;
+        const wall = root.current?.closest(".wall");
+        const street = wall?.querySelector(".litter");
+        if (s.frame || !wall || !street) return;
+        const ground = wall.clientHeight;
         let last = performance.now();
         const tick = (now: number) => {
             const dt = Math.min(0.034, (now - last) / 1000);
@@ -273,6 +288,7 @@ export function Poster({onTear}: {onTear: () => void}) {
                 if (middle > ground - 18 - (p.el.offsetLeft % 23)) {
                     // Down, on whichever side is nearer.
                     p.el.classList.add("down");
+                    window.setTimeout(() => p.el.isConnected && street.append(p.el), 320);
                     p.el.style.transform = `translate(${p.at.x + p.speed.x * 0.12}px, ${p.at.y}px) scaleY(0.3) rotate(${p.spin * 2}rad) rotate3d(${p.axis.x}, ${p.axis.y}, 0, ${Math.round(p.turn / Math.PI) * Math.PI}rad)`;
                 } else busy = true;
             }
@@ -317,7 +333,7 @@ export function Poster({onTear}: {onTear: () => void}) {
                 rip(made);
                 made.tip = {x: made.tip.x + way.x * STEP, y: made.tip.y + way.y * STEP};
             }
-            onTear();
+            setTorn(true);
             return made;
         };
 
@@ -397,7 +413,7 @@ export function Poster({onTear}: {onTear: () => void}) {
 
     return (
         <div ref={root} className="poster" onPointerDown={grab} onPointerEnter={() => root.current?.classList.add("near")}>
-            <span className="print">
+            <span key={copy} className="print">
                 <Image
                     src="/poster-city.webp"
                     alt="A poster of Salman Khan (skdrh), founder of dragondevs. It says: I build this city."
@@ -409,6 +425,11 @@ export function Poster({onTear}: {onTear: () => void}) {
                     sizes="(min-aspect-ratio: 11/10) 15vw, 28vw"
                 />
             </span>
+            {torn && (
+                <button type="button" className="btn btn-tab" onPointerDown={(e) => e.stopPropagation()} onClick={paste}>
+                    New poster
+                </button>
+            )}
         </div>
     );
 }
