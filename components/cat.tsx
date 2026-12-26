@@ -156,6 +156,7 @@ export function Cat() {
                 const start = () => {
                     waiting = false;
                     act = {...next, since: performance.now()};
+                    el.dataset.does = next.clip;
                     pack([next.clip, ...sitting()]);
                 };
                 if (resting) return start();
@@ -173,6 +174,7 @@ export function Cat() {
             const sit = (at: Place, patience: [number, number]) => () => {
                 place = at;
                 resting = null;
+                el.dataset.does = `${at}-look`;
                 head = 0;
                 look = YOU[format][at];
                 bored = performance.now() + 1500;
