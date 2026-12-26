@@ -123,10 +123,16 @@ body {
 }
 
 /*
- * Buttons: a plain plate with a hairline edge. Pointed at, light comes up from
- * under it, the way a sign lights the wall it hangs on.
+ * Buttons: small neon signs. A dark plate with two corners cut off, and a glass
+ * tube around it: rose for the thing to do, cyan for the rest. The tube has gaps,
+ * like a real one. Pointed at, it flickers and catches. At night it glows.
+ * It is all two flat layers, so twenty of them on a page cost nothing.
  */
 .btn {
+    --tube: #ff3d8b;
+    --cut: 0.7rem;
+    --plate: #0b0f1c;
+    --cut-off: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -136,36 +142,58 @@ body {
     min-height: 2.875rem;
     /* Labels stay on one line; on narrow phones the text and the room around it shrink instead. */
     padding: 0.4rem clamp(0.6rem, 8vw - 0.75rem, 1.35rem);
-    border: 1px solid transparent;
-    border-radius: 0.3rem;
-    background: var(--ink) padding-box;
-    color: var(--ground);
-    font-size: clamp(0.8125rem, 5.2vw, 1.0625rem);
+    color: #f6f8ff;
+    font-family: var(--font-plate), var(--font-gabarito), sans-serif;
+    font-size: clamp(0.8125rem, 5vw, 1.0625rem);
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: translate 0.15s, rotate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1), border-color 0.2s, box-shadow 0.25s;
+    transition: translate 0.15s, rotate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1), text-shadow 0.25s, filter 0.25s;
 }
-.btn::before, .btn::after { content: ""; position: absolute; z-index: -1; border-radius: inherit; transition: opacity 0.25s, scale 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
-.btn::before { inset: 0; background: radial-gradient(70% 110% at 50% 125%, color-mix(in srgb, var(--spark) 75%, transparent), transparent); opacity: 0; }
-.btn::after { inset: auto 0 0; height: 2px; background: var(--spark); scale: 0 1; }
-.btn-quiet:not([aria-pressed="true"]) {
-    border-color: color-mix(in srgb, var(--ink) 32%, transparent);
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    color: var(--ink);
+.btn-quiet { --tube: #35d6f5; }
+.btn::before, .btn::after { content: ""; position: absolute; z-index: -1; clip-path: var(--cut-off); }
+/* The tube, with its two gaps. White where it is hottest. */
+.btn::before {
+    inset: 0;
+    background: linear-gradient(112deg, var(--tube) 12%, color-mix(in srgb, var(--tube) 45%, #fff) 34%, var(--tube) 60%, transparent 60% calc(60% + 0.4rem), var(--tube) calc(60% + 0.4rem));
 }
-.btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.btn:not(:disabled):is(:focus-visible, :active)::before { opacity: 1; }
+/* The plate: what the tube throws on it, and a sheen that waits outside on the left. */
+.btn::after {
+    inset: 2px;
+    --cut: 0.62rem;
+    background:
+        linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--tube) 45%, transparent) 50%, transparent 60%) 130% 0 / 300% 100% no-repeat,
+        repeating-linear-gradient(transparent 0 2px, rgb(255 255 255 / 0.035) 2px 3px),
+        linear-gradient(color-mix(in srgb, var(--tube) 9%, var(--plate)), color-mix(in srgb, var(--tube) 30%, var(--plate)));
+}
+/* On: the whole sign is lit from inside. */
+.btn[aria-pressed="true"] { color: #05070e; }
+.btn[aria-pressed="true"]::after { background: linear-gradient(color-mix(in srgb, var(--tube) 60%, #fff), var(--tube)); }
+[data-lights="off"] .btn:not(:disabled) { filter: drop-shadow(0 0 0.4rem color-mix(in srgb, var(--tube) 55%, transparent)); }
+[data-lights="off"] .btn:not([aria-pressed="true"]) { text-shadow: 0 0 0.7em var(--tube); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn:not(:disabled):is(:focus-visible, :active) { filter: drop-shadow(0 0 0.6rem var(--tube)); }
 @media (hover: hover) {
-    .btn:not(:disabled):hover::before { opacity: 1; }
-    .btn:not(:disabled):hover::after { scale: 1 1; }
-    .btn:not(:disabled):hover { box-shadow: 0 10px 28px -14px var(--spark); }
-    .btn-quiet:not(:disabled):hover { border-color: color-mix(in srgb, var(--ink) 60%, transparent); }
+    .btn:not(:disabled):hover { filter: drop-shadow(0 0 0.6rem var(--tube)); }
+    .btn:not(:disabled, [aria-pressed="true"]):hover { text-shadow: 0 0 0.7em var(--tube); }
+    @media (prefers-reduced-motion: no-preference) {
+        .btn:not(:disabled):hover { animation: glitch 0.32s steps(1); }
+        .btn:not(:disabled):hover::before { animation: catch 0.42s linear; }
+        .btn:not(:disabled, [aria-pressed="true"]):hover::after { background-position: -30% 0, 0 0, 0 0; transition: background-position 0.55s ease-out; }
+    }
 }
 .btn:not(:disabled):active { translate: 0 1px; }
+/* The tube needs two tries. The words come apart into their colours for a blink. */
+@keyframes catch { 0%, 22%, 48% { opacity: 1; } 10%, 36% { opacity: 0.25; } }
+@keyframes glitch {
+    0% { text-shadow: 2px 0 #ff3d8b, -2px 0 #35d6f5; }
+    30% { text-shadow: -3px 0 #ff3d8b, 2px 1px #35d6f5; }
+    55% { text-shadow: 1px -1px #ff3d8b, -3px 0 #35d6f5; }
+    80% { text-shadow: 0 0 0.7em var(--tube); }
+}
 
 /* A small one, for places to go. */
-.btn-tab { min-height: 2.25rem; padding: 0.2rem clamp(0.6rem, 5vw - 0.2rem, 0.85rem); font-size: 1rem; }
+.btn-tab { --cut: 0.55rem; min-height: 2.25rem; padding: 0.2rem clamp(0.6rem, 5vw - 0.2rem, 0.85rem); font-size: 1rem; }
 
 /* The one that knocks the sign down is screwed on badly. */
 .btn-loose { padding-inline: clamp(0.6rem, 5vw - 0.2rem, 0.95rem); transform-origin: 1.2rem 50%; }
@@ -174,7 +202,7 @@ body {
     height: 0.6rem;
     flex: none;
     border-radius: 50%;
-    background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat, var(--ground);
+    background: linear-gradient(#0b0f1c, #0b0f1c) center / 100% 2px no-repeat, #b9c3d8;
     rotate: -35deg;
     transition: rotate 0.4s, translate 0.4s, opacity 0.4s;
 }
@@ -227,8 +255,6 @@ body {
     [data-lights="off"] .sky:hover .sky-orb { translate: 2.3rem 0; }
 }
 
-/* Over the street a quiet button is a piece of smoked glass, under either sky. */
-.on-street .btn-quiet { border-color: rgb(255 255 255 / 0.3); background: rgb(9 13 22 / 0.55); color: #f4f7fb; backdrop-filter: blur(10px); }
 .on-street :focus-visible { outline-color: #fff; }
 
 .switch { border-radius: 0.3rem; }
@@ -246,16 +272,18 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     place-items: center;
     width: 2.875rem;
     height: 2.875rem;
-    border-radius: 0.3rem;
-    background: var(--ink);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wall) 45%, transparent);
-    color: var(--wall);
+    /* A neon sign as well, cut like the buttons. */
+    --cut-off: polygon(0.6rem 0, 100% 0, 100% calc(100% - 0.6rem), calc(100% - 0.6rem) 100%, 0 100%, 0 0.6rem);
+    isolation: isolate;
+    color: #dffaff;
     cursor: pointer;
     visibility: hidden;
     opacity: 0;
     translate: 0 1rem;
     transition: opacity 0.2s, translate 0.2s, visibility 0.2s;
 }
+.to-top::before, .to-top::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-off); background: #35d6f5; }
+.to-top::after { inset: 2px; background: linear-gradient(#0e1a29, #16394b); }
 .to-top-shown { visibility: visible; opacity: 1; translate: 0 0; }
 /* Two arrows that take turns, like the bulbs on a roadside sign. */
 @media (hover: hover) {
