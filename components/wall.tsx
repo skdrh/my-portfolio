@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import {type CSSProperties, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState} from "react";
 import type * as MatterNS from "matter-js";
 import {City} from "@/components/city";
+import {Poster} from "@/components/poster";
 import {GLYPHS} from "@/data/glyphs";
 
 type Matter = typeof MatterNS;
@@ -82,7 +82,7 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 
 /**
  * The first screen: a street, a sign you can take apart, and a poster you can
- * move. The street and the metal of the sign are pictures (scripts/city); the
+ * tear off (components/poster.tsx). The street and the metal of the sign are pictures (scripts/city); the
  * five letters are pictures of their own, hung where the big one left room.
  *
  * Nothing runs until someone touches it. The physics library loads when the
@@ -92,11 +92,12 @@ function sendHome(piece: Piece, animate: boolean, busyAgain: () => boolean) {
 export function Wall() {
     const wall = useRef<HTMLElement>(null);
     const letters = useRef<(HTMLDivElement | null)[]>([]);
-    const sticker = useRef<HTMLDivElement>(null);
     const matter = useRef<Matter | null>(null);
     const world = useRef<World | null>(null);
     const run = useRef(0);
     const [fallen, setFallen] = useState(false);
+    const [torn, setTorn] = useState(false);
+    const [copy, setCopy] = useState(0);
 
     const load = useCallback(async () => {
         matter.current ??= (await import("matter-js")).default as Matter;
@@ -165,14 +166,6 @@ export function Wall() {
             pieces.push(attach(el, body, left, top));
         });
         const pinned = new Set(pieces.map((p) => p.body));
-
-        const stuck = sticker.current;
-        if (stuck) {
-            const r = stuck.getBoundingClientRect();
-            const [left, top] = [r.left - box.left, r.top - box.top];
-            const body = Bodies.rectangle(left + r.width / 2, top + r.height / 2, r.width, r.height, {...SKIN, isStatic: true});
-            pieces.push(attach(stuck, body, left, top));
-        }
 
         const fixed = {isStatic: true, friction: 0.7};
         const ledges: MatterNS.Body[] = [
@@ -249,7 +242,7 @@ export function Wall() {
         const w = build();
         if (!w || id !== run.current) return;
         setFallen(true);
-        w.pieces.filter(({el}) => el !== sticker.current).forEach(({body}, i) => {
+        w.pieces.forEach(({body}, i) => {
             window.setTimeout(() => {
                 if (id !== run.current || !body.isStatic) return;
                 M.Body.setStatic(body, false);
@@ -312,50 +305,6 @@ export function Wall() {
         play();
     };
 
-    /** The sticker has no weight: it follows the finger and sticks where it is let go. */
-    const peel = async (e: PointerEvent<HTMLElement>) => {
-        const root = wall.current;
-        const el = sticker.current;
-        if (e.button !== 0 || !root || !el) return;
-        e.preventDefault();
-        const id = e.pointerId;
-        const from = {x: e.clientX, y: e.clientY};
-        const at = {...from};
-        const stop = new AbortController();
-        let move = () => {};
-
-        const release = (u: globalThis.PointerEvent) => {
-            if (u.pointerId !== id) return;
-            stop.abort();
-            root.classList.remove("dragging");
-            el.classList.remove("lifted");
-        };
-        const opts = {signal: stop.signal};
-        window.addEventListener("pointermove", (m) => {
-            if (m.pointerId !== id) return;
-            at.x = m.clientX;
-            at.y = m.clientY;
-            move();
-        }, opts);
-        window.addEventListener("pointerup", release, opts);
-        window.addEventListener("pointercancel", release, opts);
-        root.classList.add("dragging");
-        el.classList.add("lifted");
-
-        const M = await load();
-        const w = build();
-        const piece = w?.pieces.find((p) => p.el === el);
-        if (!piece) return;
-        const start = {...piece.body.position};
-        move = () => {
-            if (world.current !== w) return;
-            M.Body.setPosition(piece.body, {x: start.x + at.x - from.x, y: start.y + at.y - from.y});
-            place(piece);
-            play();
-        };
-        move();
-    };
-
     useEffect(() => {
         const idle = window.setTimeout(() => void load(), 1200);
         let width = window.innerWidth;
@@ -400,21 +349,7 @@ export function Wall() {
                         ))}
                     </div>
                     <a href="#say-hi" className="hi" aria-label="Say hi" data-ledge draggable={false} onClick={glide} />
-                    <div ref={sticker} className="sticker" onPointerDown={(e) => void peel(e)}>
-                        <span className="print">
-                            <Image
-                                src="/skdrh-poster.webp"
-                                alt="Salman Khan (skdrh), founder of dragondevs"
-                                width={1000}
-                                height={1300}
-                                preload
-                                quality={90}
-                                draggable={false}
-                                sizes="(min-aspect-ratio: 11/10) 15vw, 28vw"
-                            />
-                            <span className="caption">that&rsquo;s me</span>
-                        </span>
-                    </div>
+                    <Poster key={copy} onTear={() => setTorn(true)} />
                 </div>
             </div>
 
@@ -425,11 +360,25 @@ export function Wall() {
                 >
                     I&rsquo;m Salman Khan. Bring me a real problem and I&rsquo;ll hand you back a real product.
                 </h1>
-                <button type="button" className="btn btn-loose justify-self-start" onClick={() => (fallen ? putBack() : void knockDown())}>
-                    <span className="screw" aria-hidden />
-                    {fallen ? "Put the sign back up" : "Knock the sign down"}
-                    <span className="screw" aria-hidden />
-                </button>
+                <div className="flex flex-wrap gap-3 md:justify-end">
+                    {torn && (
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
+                                setCopy(copy + 1);
+                                setTorn(false);
+                            }}
+                        >
+                            New poster
+                        </button>
+                    )}
+                    <button type="button" className="btn btn-loose" onClick={() => (fallen ? putBack() : void knockDown())}>
+                        <span className="screw" aria-hidden />
+                        {fallen ? "Put the sign back up" : "Knock the sign down"}
+                        <span className="screw" aria-hidden />
+                    </button>
+                </div>
             </div>
         </section>
     );

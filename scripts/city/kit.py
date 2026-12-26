@@ -82,7 +82,7 @@ class Nodes:
         return node.outputs[0]
 
     def surface(self, **inputs):
-        names = {"color": "Base Color", "rough": "Roughness", "metal": "Metallic", "normal": "Normal", "glow": "Emission Color", "power": "Emission Strength"}
+        names = {"color": "Base Color", "rough": "Roughness", "metal": "Metallic", "normal": "Normal", "glow": "Emission Color", "power": "Emission Strength", "spec": "Specular IOR Level"}
         shader = self.add("ShaderNodeBsdfPrincipled", {names[k]: v for k, v in inputs.items()})
         self.tree.links.new(shader.outputs[0], self.out.inputs[0])
         return self.mat
@@ -132,6 +132,87 @@ def scan(name, key, tint="#ffffff", rough=1.0, wet=0.0, dirt=0.5, bump=1.0, shin
             still = n.bump(n.noise(7, detail=2, shift=6), 0.05, 0.01)
             normal = n.mix(n.math("MULTIPLY", pool, 0.93), normal, still)
         return n.surface(color=color, rough=dull, metal=shine, normal=normal)
+    return material(name, build)
+
+
+def weathered(name, tint, peel=0.5, joint=1.62, foot=0.42, crack=1.0):
+    """
+    A wall that has stood outside for forty years. Two scans: cast concrete, and
+    old plaster that shows through where the first has let go (`peel`). Then what
+    weather does: water runs down from every `joint`, the foot of the wall is damp
+    up to `foot` metres and a little green, edges are chipped, and it cracks.
+    """
+    def build(n):
+        uv = n.add("ShaderNodeTexCoord").outputs["UV"]
+
+        def load(key, kind, size, space="Non-Color"):
+            image = bpy.data.images.load(os.path.join(WORK, "surfaces", f"{key}-{kind}.jpg"), check_existing=True)
+            image.colorspace_settings.name = space
+            return n.add("ShaderNodeTexImage", {"Vector": n.add("ShaderNodeMapping", {"Vector": uv, "Scale": (1 / size,) * 3}).outputs[0]}, image=image).outputs[0]
+
+        def grey(color, much):
+            return n.add("ShaderNodeHueSaturation", {"Saturation": 1 - much, "Color": color}).outputs[0]
+
+        key, under = "concrete_wall_008", "worn_plaster_wall"
+        a, b = SIZES[key], SIZES[under]
+        high = n.add("ShaderNodeSeparateXYZ", {0: n.at}).outputs[2]
+        # Where the skin has come off. The edge of a patch is ragged, and stands a few millimetres proud.
+        rag = n.math("ADD", n.noise(0.75, detail=3, shift=21), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(7, detail=8, rough=0.7, shift=2), 0.5), 0.16))
+        gone = n.ramp(rag, 0.66 - 0.12 * peel, 0.675 - 0.12 * peel)
+        color = n.mix(gone, grey(load(key, "color", a, "sRGB"), 0.75), n.mix(1.0, grey(load(under, "color", b, "sRGB"), 0.35), [0.92, 0.88, 0.84], "MULTIPLY"))
+        color = n.mix(1.0, color, [v * 2.1 for v in srgb(tint)], "MULTIPLY")
+        # Big soft differences in tone: no two casts dry the same.
+        color = n.mix(n.ramp(n.noise(0.9, detail=6, shift=5), 0.36, 0.62, 0.0, 0.75), color, n.mix(1.0, color, [0.52, 0.53, 0.54], "MULTIPLY"))
+        # Water: thin lines that start at a joint and lose heart on the way down.
+        way = n.math("FRACT", n.math("DIVIDE", n.math("SUBTRACT", high, 0.42), joint))
+        lines = n.ramp(n.noise(9, (1, 1, 0.025), detail=4, rough=0.55, shift=13), 0.45, 0.62)
+        where = n.ramp(n.noise(1.3, (1, 1, 0.05), detail=2, shift=17), 0.36, 0.56)
+        run = n.math("MULTIPLY", n.math("MULTIPLY", lines, where), n.ramp(way, 0.0, 1.0, 0.12, 1.0))
+        color = n.mix(n.math("MULTIPLY", run, 0.9), color, n.mix(1.0, color, [0.27, 0.26, 0.245], "MULTIPLY"))
+        chalk = n.math("MULTIPLY", n.ramp(n.noise(11, (1, 1, 0.03), detail=3, shift=31), 0.66, 0.78), n.ramp(way, 0.55, 1.0, 0.0, 0.4))
+        color = n.mix(chalk, color, [0.62, 0.62, 0.6])
+        rust = n.math("MULTIPLY", n.ramp(n.noise(5, (1, 1, 0.04), detail=4, shift=41), 0.6, 0.72), n.ramp(way, 0.35, 1.0, 0.0, 0.55))
+        color = n.mix(rust, color, n.mix(1.0, color, [0.62, 0.36, 0.2], "MULTIPLY"))
+        # The foot of the wall drinks from the pavement.
+        wet = n.math("SUBTRACT", 1, n.ramp(n.math("ADD", high, n.math("MULTIPLY", n.math("SUBTRACT", n.noise(2.4, detail=6, shift=7), 0.5), 0.9)), foot, foot + 0.55))
+        color = n.mix(n.math("MULTIPLY", wet, 0.75), color, n.mix(1.0, color, [0.36, 0.39, 0.34], "MULTIPLY"))
+        # Cracks, fine as hair, and only here and there.
+        bent = n.add("ShaderNodeVectorMath", {0: n.at, 1: n.add("ShaderNodeVectorMath", {0: n.add("ShaderNodeTexNoise", {"Vector": n.at, "Scale": 3.0, "Detail": 5}).outputs["Color"], 1: (0.45, 0.45, 0.45)}, operation="MULTIPLY").outputs[0]}, operation="ADD").outputs[0]
+        cell = n.add("ShaderNodeTexVoronoi", {"Vector": bent, "Scale": 1.15}, feature="DISTANCE_TO_EDGE").outputs["Distance"]
+        split = n.math("MULTIPLY", n.math("SUBTRACT", 1, n.ramp(cell, 0.0, n.math("ADD", 0.0008, n.math("MULTIPLY", n.noise(6, detail=4, shift=12), 0.006)))), n.ramp(n.noise(0.8, detail=2, shift=27), 0.55, 0.62, 0.0, 0.8 * crack))
+        color = n.mix(split, color, [0.03, 0.03, 0.03])
+        # Edges: knocked off, and pale where that happened lately.
+        true = n.add("ShaderNodeNewGeometry").outputs["Normal"]
+        soft = n.add("ShaderNodeBevel", {"Radius": 0.014}, samples=6).outputs[0]
+        away = n.math("SUBTRACT", 1, n.add("ShaderNodeVectorMath", {0: soft, 1: true}, operation="DOT_PRODUCT").outputs["Value"])
+        chip = n.math("MULTIPLY", n.ramp(away, 0.01, 0.1), n.ramp(n.noise(22, detail=5, shift=3), 0.45, 0.6))
+        color = n.mix(n.math("MULTIPLY", chip, 0.55), color, [0.5, 0.49, 0.47])
+        bumps = n.mix(gone, load(key, "normal", a), load(under, "normal", b))
+        normal = n.add("ShaderNodeNormalMap", {"Strength": 1.5, "Color": bumps}).outputs[0]
+        normal = n.bump(n.math("SUBTRACT", 1, gone), 0.9, 0.006, normal)
+        normal = n.bump(n.math("SUBTRACT", 1, split), 0.8, 0.006, normal)
+        normal = n.bump(n.noise(170, detail=4, rough=0.8), 0.22, 0.0015, normal)
+        dull = n.mix(gone, load(key, "rough", a), load(under, "rough", b))
+        rough = n.math("SUBTRACT", n.math("ADD", n.math("MULTIPLY", dull, 0.45), 0.5), n.math("MULTIPLY", wet, 0.3))
+        return n.surface(color=color, rough=rough, normal=n.mix(n.math("MULTIPLY", chip, 0.7), normal, soft))
+    return material(name, build)
+
+
+def galvanised(name, colour, rusty=0.5):
+    """Steel pipe: zinc flowers, scratches, and rust that starts at the clamps and runs."""
+    def build(n):
+        c = srgb(colour)
+        flowers = n.add("ShaderNodeTexVoronoi", {"Vector": n.at, "Scale": 60.0}).outputs["Color"]
+        tone = n.add("ShaderNodeSeparateColor", {0: flowers}).outputs[0]
+        color = n.mix(n.ramp(tone, 0.0, 1.0), [v * 0.72 for v in c], [min(1, v * 1.2) for v in c])
+        bad = n.math("MULTIPLY", n.ramp(n.noise(3.2, (1, 1, 0.35), detail=8, rough=0.75, shift=4), 0.60 - 0.1 * rusty, 0.70 - 0.1 * rusty), 0.95)
+        orange = n.mix(n.noise(30, detail=5), [0.22, 0.075, 0.02], [0.07, 0.028, 0.014])
+        dust = n.ramp(n.noise(1.6, (1, 1, 0.1), detail=6, shift=8), 0.4, 0.7, 0.0, 0.5)
+        color = n.mix(dust, color, [0.12, 0.115, 0.105])
+        return n.surface(
+            color=n.mix(bad, color, orange), metal=n.math("MULTIPLY", n.math("SUBTRACT", 1, bad), 0.75),
+            rough=n.math("ADD", n.math("MULTIPLY", bad, 0.4), n.ramp(tone, 0, 1, 0.34, 0.5)), normal=n.bump(n.math("ADD", bad, n.math("MULTIPLY", n.noise(120, detail=4), 0.3)), 0.35, 0.003),
+        )
     return material(name, build)
 
 

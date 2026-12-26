@@ -50,16 +50,18 @@ in it, and cats and robots cross the street: strips of pictures from
 and for people who asked for less motion.
 
 It has to run on a cheap phone too. Only the sky you see is loaded first (the
-script in `app/layout.tsx` asks for it early), small laptops get the `-small`
-pictures, and the rain lies on top of everything that stands still, so nothing
+script in `app/layout.tsx` asks for it early), small phones and laptops get
+the `-small` pictures, and the rain lies on top of everything that stands still, so nothing
 under it is drawn again. If a machine is still slow, `components/city.tsx`
-notices and stops the rain.
+times its own frames and lets go of the rain, the screens and the robots, and if
+that is not enough of the cats too.
 
 `components/wall.tsx` hangs the things you can touch in front of it. The five
 letters are pictures of their own, placed by the outlines in `data/glyphs.ts`,
 so they can fall. Physics is matter-js, loaded once the page is idle. Nothing
 runs until someone touches the sign, and the loop stops when everything lies
 still. The headline, the photo and the "say hi" sign are in the way, so letters
-land on them. The photo is a poster: it goes where you drag it, and stays.
+land on them. The photo is a poster, and paper tears: pull at it and a strip comes
+off (`components/poster.tsx`). Under it is an older one. A button pastes a new copy.
 
 The dragon's eye is a flipbook of fire from `node scripts/bake-fire.mjs`.

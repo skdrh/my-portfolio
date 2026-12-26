@@ -19,7 +19,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *  # noqa: E402,F403
 import hq  # noqa: E402
-from creatures import cat, drone, robot, rover  # noqa: E402
+from cats import cat  # noqa: E402
+from creatures import drone, robot, rover  # noqa: E402
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 LEFT, RIGHT = -6.6, 5.4  # The two walls of the canyon.
@@ -33,6 +34,10 @@ steel = paint("steel", "#4b545d", 0.32, 0.7)
 black = plain("black", "#07080a", 0.5)
 stone = scan("stone", "concrete_slab_wall", "#8a9299" if NIGHT else "#8096ad", 0.85, dirt=0.55)
 cast = scan("cast", "dirty_concrete", "#767e86" if NIGHT else "#748aa0", 0.85, dirt=0.45)
+old = weathered("old concrete", "#94989b" if NIGHT else "#8f9396", 0.62)
+old_high = weathered("old concrete, up there", "#878c90" if NIGHT else "#93999f", 0.75, joint=FLOOR, foot=-9, crack=0.7)
+brick = scan("brick", "brick_wall_10", "#b7aba3" if NIGHT else "#b5b2b0", 0.95, dirt=0.6, bump=1.4)
+pipe = galvanised("pipe", "#6d7378", 0.8)
 wall = plain("plaster", "#a39a8c", 0.8)
 floor = plain("floor", "#3a332c", 0.35)
 wood = plain("wood", "#3b2a1c", 0.5)
@@ -101,7 +106,7 @@ def facade(x, into, y0, y1, z0, z1, seed, bay=3.3):
         box(cast, *out(-3.7, 0.42 if r % 4 == 0 else 0.14), y0, y1, z - 0.2, z + 0.2)
     for i in range(cols + 1):
         t = y0 + i * bay
-        box(cast, *out(-3.7, 0.3 if i % 3 == 0 else 0.0), t - (0.22 if i % 3 == 0 else 0.1), t + (0.22 if i % 3 == 0 else 0.1), z0, z1)
+        box(old_high, *out(-3.7, 0.3 if i % 3 == 0 else 0.0), t - (0.22 if i % 3 == 0 else 0.1), t + (0.22 if i % 3 == 0 else 0.1), z0, z1)
     for r in range(rows):
         low, high = z0 + r * FLOOR + 0.2, z0 + (r + 1) * FLOOR - 0.2
         lamps = COOL if luck.random() < 0.18 else WARM
@@ -109,15 +114,15 @@ def facade(x, into, y0, y1, z0, z1, seed, bay=3.3):
             edge = 0.22 if c % 3 == 0 else 0.1
             a, b = y0 + c * bay + edge, y0 + (c + 1) * bay - (0.22 if (c + 1) % 3 == 0 else 0.1)
             kind = luck.random()
-            if kind < 0.16:  # Concrete, with a grille in it.
-                box(stone, *out(-0.4, -0.06), a, b, low, high)
+            if kind < 0.16:  # Brick, with a grille in it.
+                box(brick, *out(-0.4, -0.06), a, b, low, high)
                 for i in range(7):
                     box(black, *out(-0.06, -0.03), a + 0.7, b - 0.7, high - 1.1 + i * 0.1, high - 1.05 + i * 0.1)
                 continue
             lit = luck.random() < 0.42
             sill = low + (0.0 if luck.random() < 0.4 else 0.8)
             if sill > low:
-                box(stone, *out(-0.4, -0.04), a, b, low, sill)
+                box(old_high if (r + c) % 3 else brick, *out(-0.4, -0.04), a, b, low, sill)
             if lit:
                 room(x - into * 0.15, into, a, b, low, high, luck, lamps)
             p = x - into * 0.14
@@ -148,7 +153,7 @@ def shops(x, into, y0, y1, seed):
     step = (y1 - y0) / n
     for k in range(n + 1):
         y = y0 + k * step
-        box(stone, *out(-5.2, 0.06), y - 0.24, y + 0.24, 0.1, top)
+        box(old, *out(-5.2, 0.06), y - 0.24, y + 0.24, 0.1, top)
     for k in range(n):
         a, b = y0 + k * step + 0.3, y0 + (k + 1) * step - 0.3
         for y in (a + (b - a) * 0.25, a + (b - a) * 0.75):  # Small lamps in the canopy.
@@ -363,8 +368,9 @@ def pier():
         pts = [Vector((EYE.x, EYE.y, 0)) + AHEAD * (depth - w) + ACROSS * u + Vector((0, 0, z)) for z in (z0, z1) for u, w in ((u0, front), (u1, front), (u1, back), (u0, back))]
         add(mat, pts, CUBE, group)
 
-    slab(cast, left, left + 6, 0, high, -0.9, -0.05)
-    # Cast plates with real gaps between them.
+    slab(old, left, left + 6, 0, high, -0.9, -0.05)
+    at_ = lambda u, z, w: Vector((EYE.x, EYE.y, z)) + AHEAD * (depth - w) + ACROSS * (left + u)
+    # Cast plates with real gaps between them, none of them quite in line.
     luck = random.Random(6)
     wide, tall = 1.95, 1.62
     z = 0.42
@@ -372,20 +378,38 @@ def pier():
         top = min(z + tall, high - 0.03)
         for k in range(3):
             u = left + 0.02 + k * wide
-            slab(stone, u + 0.008, u + wide - 0.008, z + 0.008, top - 0.008, -0.05, luck.uniform(-0.004, 0.004))
+            front = luck.uniform(-0.007, 0.007)
+            slab(old, u + 0.009, u + wide - 0.009, z + 0.009, top - 0.009, -0.05, front)
+            for hx in (0.42, wide - 0.42):  # The holes left by the bolts of the mould, one with its plug still in.
+                for hz in (0.36, tall - 0.36):
+                    if z + hz < top - 0.1 and k * wide + hx > 0.55:
+                        c = at_(0.02 + k * wide + hx, z + hz, front)
+                        rod(black, c - AHEAD * 0.0008, c + AHEAD * 0.02, 0.017, 20)
+                        ring = [c - AHEAD * 0.001 + ACROSS * (math.cos(t) * 0.021) + Vector((0, 0, math.sin(t) * 0.021)) for t in (i * math.pi / 10 for i in range(21))]
+                        hose(old, ring, 0.0045, 6)
         z += tall
-    slab(hull, left - 0.02, left + 6, 0, 0.4, -0.05, 0.03)
+    slab(old, left - 0.02, left + 6, 0, 0.4, -0.05, 0.035)
     slab(hull, left - 0.03, left + 0.03, 0, high, -0.92, 0.012)
     if high < 5:
-        slab(plate, left - 0.1, left + 6, high, high + 0.12, -1.0, 0.14)
-    at_ = lambda u, z, w: Vector((EYE.x, EYE.y, z)) + AHEAD * (depth - w) + ACROSS * (left + u)
-    for u, r in ((0.17, 0.045), (0.30, 0.032), (0.385, 0.018)):  # Pipes, with a clamp every so often.
-        rod(steel, at_(u, 0.3, 0.02 + r), at_(u, high, 0.02 + r), r, 16)
+        slab(old, left - 0.1, left + 6, high, high + 0.12, -1.0, 0.14)
+    for u, r in ((0.17, 0.045), (0.30, 0.032), (0.385, 0.018)):  # Pipes, with a sleeve and a clamp every so often.
+        rod(pipe, at_(u, 0.0, 0.02 + r), at_(u, high, 0.02 + r), r, 24)
+        rod(pipe, at_(u, 1.38 + u, 0.02 + r), at_(u, 1.50 + u, 0.02 + r), r * 1.22, 24)
         for k in range(int(high / 0.9)):
-            slab(hull, left + u - r - 0.03, left + u + r + 0.03, 0.62 + k * 0.9, 0.66 + k * 0.9, 0.0, 2 * r + 0.032)
-    slab(hull, left + 0.52, left + 1.32, 0.5, 0.92, 0.0, 0.035)  # A vent.
+            low = 0.62 + k * 0.9
+            slab(pipe, left + u - r - 0.035, left + u + r + 0.035, low, low + 0.032, 0.0, 0.006)
+            slab(pipe, left + u - r - 0.004, left + u + r + 0.004, low, low + 0.032, 0.0, 2 * r + 0.026)
+            for e in (-r - 0.022, r + 0.022):
+                rod(steel, at_(u + e, low + 0.016, 0.0), at_(u + e, low + 0.016, 0.014), 0.007, 6)
+    slab(hull, left + 0.52, left + 1.32, 0.5, 0.92, 0.0, 0.03)  # A vent.
+    slab(black, left + 0.555, left + 1.285, 0.53, 0.89, 0.03, 0.032)
     for k in range(9):
-        slab(steel, left + 0.56, left + 1.28, 0.535 + k * 0.041, 0.55 + k * 0.041, 0.03, 0.05)
+        z = 0.545 + k * 0.038
+        pts = [at_(u, z + dz, w) for dz, w in ((0.0, 0.05), (0.03, 0.03), (0.033, 0.034), (0.003, 0.054)) for u in (0.555, 1.285)]
+        add(pipe, pts, [(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0)])
+    for u in (0.535, 1.305):
+        for z in (0.52, 0.9):
+            rod(steel, at_(u, z, 0.03), at_(u, z, 0.036), 0.009, 6)
     # One lamp above, as in a gallery.
     middle = left + (1.45 if FORMAT == "desk" else 1.05)
     height = 4.25 if FORMAT == "desk" else high - 0.02
@@ -610,11 +634,11 @@ OFFICE = {"desk": (0.5, 0.75, 0.325, 1.0), "phone": (0.1, 0.575, 0.4, 0.74)}[FOR
 # Who moves: how far off, how high, how far to the side the picture is taken, the room it needs (wide, high,
 # below its feet) in metres, how many pictures one round takes, and how to pose it.
 ALIVE = {
-    "cat": (14.0, 0.0, 2.6, (0.86, 0.56, 0.05), 12, lambda at, turn, t: cat(at, turn, "walk", t, 0)),
+    "cat": (14.0, 0.0, 2.6, (0.86, 0.56, 0.05), 12, lambda at, turn, t: cat(at, turn, "walk", t, "white")),
     "robot": (19.0, 0.0, 3.2, (0.86, 1.12, 0.05), 16, lambda at, turn, t: robot(at, turn, "walk", t, 1, 0.75, umbrella=NIGHT)),
     "rover": (24.0, 0.0, 4.0, (0.80, 1.00, 0.05), 10, lambda at, turn, t: rover(at, turn, t)),
     "drone": (22.0, 5.75, 3.6, (0.86, 0.50, 0.22), 2, lambda at, turn, t: drone(at, turn, t)),
-    "bench": (11.9, 0.64, -2.72, (0.66, 0.56, 0.05), 16, lambda at, turn, t: cat(at, -0.75, "sit", t, 0)),
+    "bench": (11.9, 0.64, -2.72, (0.66, 0.56, 0.05), 16, lambda at, turn, t: cat(at, -0.75, "sit", t, "black")),
 }
 
 

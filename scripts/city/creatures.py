@@ -1,33 +1,16 @@
 """
-Who lives in the street: cats, and tiny robots. Posed in code, so that scene.py
+Who works in the street: tiny robots. (The cats are in cats.py.) Posed in code, so that scene.py
 can take a picture of every step. All of them look along +x when `turn` is 0,
 stand on `at`, and `phase` goes from 0 to 1 over one round of what they do.
 """
 from kit import *  # noqa: F403
 
 
-def fur(name, light_, dark, belly):
-    """Short fur with stripes across the back, and paler underneath."""
-    def build(n):
-        at = n.add("ShaderNodeTexCoord").outputs["Object"]
-        split = n.add("ShaderNodeSeparateXYZ", {0: at}).outputs
-        wob = n.add("ShaderNodeTexNoise", {"Vector": at, "Scale": 14.0, "Detail": 3}).outputs["Fac"]
-        wave = n.math("SINE", n.math("ADD", n.math("MULTIPLY", split[0], 95.0), n.math("MULTIPLY", wob, 7.0)))
-        coat = n.mix(n.ramp(wave, 0.1, 0.7, 0.0, 0.75), srgb(light_), srgb(dark))
-        down_ = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeNewGeometry").outputs["Normal"]}).outputs[2]
-        hair = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": at, "Scale": (1, 3, 3)}).outputs[0], "Scale": 160.0, "Detail": 4}).outputs["Fac"]
-        return n.surface(color=n.mix(n.ramp(down_, -0.75, -0.2, 1.0, 0.0), coat, srgb(belly)), rough=0.85, normal=n.bump(hair, 0.5, 0.004))
-    return material(name, build)
-
-
-COATS = [fur("ginger", "#d07a32", "#8a4315", "#efdcc3"), fur("grey", "#8b8f94", "#4a4e54", "#d9dbdc"), fur("black", "#2b2a2c", "#1b1a1c", "#3a383a")]
-NOSE = plain("nose", "#b06a62", 0.5)
 SHELL = [paint(f"robot {k}", c, 0.3, 0.05) for k, c in enumerate(("#d9dcdd", "#e2a13a", "#7fb3ae", "#c9ccd0", "#d8674a"))]
 JOINT = paint("robot joint", "#24282d", 0.4, 0.5)
 VISOR = plain("visor", "#07090c", 0.08)
 EYES = light("robot eyes", "#7eeaff", 6, AWAKE)
 BLINK = light("robot light", "#ff5a4a", 8, AWAKE)
-CAT_EYES = light("cat eyes", "#d9e86a", 1.2 if NIGHT else 0.3, 1.0)
 
 
 class Body:
@@ -44,28 +27,6 @@ class Body:
         scene.collection.objects.link(ob)
         self.parts.append(ob)
         return ob
-
-    def flesh(self, mat, chains):
-        """One smooth body around lines of (point, radius)."""
-        points, edges, index = [], [], {}
-        for chain in chains:
-            last = None
-            for p, r in chain:
-                now = index.setdefault(tuple(round(v, 4) for v in p), len(points))
-                if now == len(points):
-                    points.append((p, r))
-                if last is not None and last != now:
-                    edges.append((last, now))
-                last = now
-        mesh = bpy.data.meshes.new("body")
-        mesh.from_pydata([p for p, _ in points], edges, [])
-        ob = self.keep("body", mesh, mat)
-        skin = ob.modifiers.new("skin", "SKIN")
-        skin.use_smooth_shade, skin.branch_smoothing = True, 0.7
-        for item, (_, r) in zip(mesh.skin_vertices[0].data, points):
-            item.radius = r if isinstance(r, tuple) else (r, r)
-        mesh.skin_vertices[0].data[0].use_root = True
-        ob.modifiers.new("round", "SUBSURF").render_levels = 2
 
     def ball(self, mat, c, size, turn=None, group="amb"):
         rings, sides = 12, 18
@@ -94,68 +55,6 @@ class Body:
         s.points.add(1)
         s.points[0].co, s.points[1].co = (*a, 1), (*b, 1)
         self.keep("bar", data, mat, group, turn)
-
-    def cone(self, mat, base, tip, wide, thin):
-        """An ear."""
-        b, t = Vector(base), Vector(tip)
-        mesh = bpy.data.meshes.new("ear")
-        mesh.from_pydata([b + Vector((thin, 0, 0)), b + Vector((0, wide, 0)), b + Vector((-thin, 0, 0)), b + Vector((0, -wide, 0)), t], [], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
-        self.keep("ear", mesh, mat)
-
-
-def cat(at, turn=0.0, pose="walk", phase=0.0, coat=0, big=1.0):
-    """About half a metre of cat. It walks, or sits and lets its tail do the talking."""
-    me, fur_ = Body(at, turn, big), COATS[coat]
-    swing = 2 * math.pi * phase
-    if pose == "walk":
-        bob = 0.004 * math.sin(2 * swing)
-        hips, chest, neck = (-0.16, 0, 0.235 + bob), (0.13, 0, 0.228 - bob), (0.205, 0, 0.275 - bob)
-        head = Vector((0.262, 0, 0.312 - bob))
-        chains = [[(hips, (0.052, 0.062)), ((-0.02, 0, 0.222), (0.054, 0.066)), (chest, (0.054, 0.066)), (neck, (0.038, 0.042)), (tuple(head), 0.034)]]
-        # Hind left, front left, hind right, front right: always three feet on the ground.
-        for x, y, off, front in ((-0.165, 0.038, 0.0, False), (0.135, 0.034, 0.25, True), (-0.165, -0.038, 0.5, False), (0.135, -0.034, 0.75, True)):
-            t = (phase + off) % 1.0
-            if t < 0.68:
-                reach, lift = 0.085 - 0.17 * t / 0.68, 0.0
-            else:
-                k = (t - 0.68) / 0.32
-                reach, lift = -0.085 + 0.17 * (3 * k * k - 2 * k * k * k), 0.045 * math.sin(math.pi * k)
-            bend = (-0.028 if front else 0.035) - (0.02 if front else -0.015) * (lift / 0.045)
-            foot = (x + reach + 0.008, y, 0.016 + lift)
-            chains.append([(hips if not front else chest, (0.052, 0.062)), ((x, y, 0.17), 0.034), ((x + reach * 0.45 + bend * (-1 if not front else 1) * -1, y, 0.095 + lift * 0.6), 0.019), ((x + reach * 0.9 - (0.012 if not front else 0), y, 0.035 + lift), 0.013), (foot, 0.017), ((foot[0] + 0.022, y, foot[2] - 0.002), 0.014)])
-        tail = [(hips, (0.052, 0.062))]
-        for k in range(1, 9):
-            s = k / 8
-            tail.append(((-0.19 - 0.17 * s + 0.05 * s ** 3, 0.035 * math.sin(swing - s * 2.4) * s, 0.25 + bob + 0.21 * s ** 1.6 - 0.02 * math.sin(s * 3)), 0.017 - 0.006 * s))
-        chains.append(tail)
-        nod, look_ = 0.0, 0.0
-    else:
-        hips, chest, neck = (-0.075, 0, 0.085), (0.045, 0, 0.205), (0.075, 0, 0.275)
-        breath = 0.0025 * math.sin(swing * 2)
-        head = Vector((0.105, 0, 0.335))
-        chains = [[(hips, (0.075, 0.078)), ((-0.03, 0, 0.145 + breath), (0.07, 0.07 + breath)), (chest, (0.054, 0.056)), (neck, (0.04, 0.042)), (tuple(head), 0.034)]]
-        for y in (-0.03, 0.03):
-            chains.append([(chest, (0.054, 0.056)), ((0.085, y, 0.12), 0.022), ((0.09, y, 0.03), 0.015), ((0.105, y, 0.015), 0.017), ((0.122, y, 0.013), 0.014)])
-        for y in (-0.062, 0.062):
-            chains.append([(hips, (0.075, 0.078)), ((0.0, y, 0.06), 0.04), ((0.06, y * 1.05, 0.018), 0.018)])
-        tail = [(hips, (0.075, 0.078))]
-        flick = 0.5 + 0.5 * math.sin(swing)
-        for k in range(1, 10):
-            s = k / 9
-            tail.append(((-0.14 - 0.17 * s, -0.05 * s, 0.035 + (0.03 + 0.17 * flick) * s ** 2.2), 0.018 - 0.006 * s))
-        chains.append(tail)
-        look_ = 0.55 * max(0.0, math.sin(swing - 0.8)) ** 2 * (1 if coat != 1 else -1)
-        nod = 0.0
-    me.flesh(fur_, chains)
-    whole = me.place
-    me.place = whole @ Matrix.Translation(head) @ Matrix.Rotation(look_, 4, "Z") @ Matrix.Rotation(nod, 4, "Y")
-    me.ball(fur_, (0.0, 0, 0.008), (0.050, 0.050, 0.044))
-    me.ball(fur_, (0.040, 0, -0.008), (0.022, 0.026, 0.018))
-    me.ball(NOSE, (0.0605, 0, -0.001), (0.005, 0.006, 0.004))
-    for side in (-1, 1):
-        me.cone(fur_, (-0.006, side * 0.028, 0.030), (-0.002, side * 0.038, 0.088), 0.027, 0.018)
-        me.ball(CAT_EYES, (0.041, side * 0.021, 0.013), (0.006, 0.008, 0.007), group="neon")
-    return me.parts
 
 
 def robot(at, turn=0.0, pose="stand", phase=0.0, seed=0, tall=0.75, umbrella=False):

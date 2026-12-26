@@ -8,6 +8,12 @@ const LIGHTS = ["dark", "city", "blue", "rose"];
 /** Who walks past, the furthest first. scripts/city/creatures.py made them. */
 const PASSERS_BY = ["rover", "drone", "robot", "cat"];
 
+/** A page can know a little about the machine it is on, before it has drawn anything. */
+function weak() {
+    const {hardwareConcurrency, deviceMemory = 8, connection} = navigator as Navigator & {deviceMemory?: number; connection?: {saveData?: boolean}};
+    return hardwareConcurrency <= 2 || deviceMemory <= 2 || Boolean(connection?.saveData);
+}
+
 /** One of them, and what the wet road shows of it. */
 function Creature({name}: {name: string}) {
     return (
@@ -34,20 +40,24 @@ export function City() {
         // The other sky loads once the page is quiet, so the switch has it ready.
         const idle = window.setTimeout(() => el.classList.add("city-ready"), 2500);
         /*
-         * Some machines draw slowly. Once the lights are on, look at a second of
-         * frames: if half of them take twice as long as they should, stop the rain.
+         * Some machines draw slowly. Look at a second of frames, and if half of them take
+         * twice as long as they should, let go of something: first the rain, the screens and
+         * the robots, and if that is not enough the cats too.
          */
+        if (weak()) el.classList.add("city-calm");
         let look = 0;
         const probe = () => {
             window.clearTimeout(look);
-            if (document.documentElement.dataset.lights !== "off") return;
+            if (el.classList.contains("city-still")) return;
             look = window.setTimeout(() => {
                 const times: number[] = [];
                 const frame = (now: number) => {
                     if (document.hidden || el.classList.contains("city-away")) return;
                     if (times.push(now) <= 45) return void requestAnimationFrame(frame);
                     const gaps = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b);
-                    if (gaps[22] > 30) el.classList.add("city-calm");
+                    if (gaps[22] <= 30) return;
+                    el.classList.add(el.classList.contains("city-calm") ? "city-still" : "city-calm");
+                    probe();
                 };
                 requestAnimationFrame(frame);
             }, 4500);

@@ -29,7 +29,7 @@ node scripts/city/finish.mjs $W  # 6. into public/city/
 A look at a change takes half a minute: scale 0.4 and 24 samples.
 `CROP=left,right,bottom,top` (0 to 1) renders one corner in full.
 
-Without Blender, `pip install bpy numpy OpenImageIO` does the same job: run
+Without Blender, `pip install bpy numpy scikit-image OpenImageIO` does the same job: run
 `scene.py` and `grade.py` with that Python, and leave out `blender -b
 --factory-startup -P`.
 
@@ -37,11 +37,12 @@ Without Blender, `pip install bpy numpy OpenImageIO` does the same job: run
 | ------------ | -------------------------------------------------------------------- |
 | `scene.py`   | The city itself: what stands where, and every lamp                   |
 | `hq.py`      | The dragondevs office, its signboard, and what stands in the street  |
-| `creatures.py` | Cats, robots, a delivery box and a drone, posed in code           |
+| `creatures.py` | Robots, a delivery box and a drone, posed in code                 |
+| `cats.py`    | Black and white cats: bones, skin, and 90,000 hairs each             |
 | `kit.py`     | Materials, shapes, camera, fog and the renderer                      |
 | `signs.mjs`  | Draws the screens in the office, and the one neon sign               |
 | `assets.py`  | Fetches the scanned surfaces and objects                             |
-| `photo.mjs`  | Prints `skdrh-body.webp` in black on paper, as `skdrh-poster.webp`   |
+| `photo.mjs`  | Prints `skdrh-body.webp` in black on paper, as `poster-city.webp`, and what is left of an older poster under it, `poster-old.webp` |
 | `grade.py`   | Lays the fog in, grades the night teal, and splits it into four lights |
 | `finish.mjs` | Packs it all for the page, draws rain and grain                      |
 
@@ -62,5 +63,8 @@ every creature, cut out of the street in its own light. They work and walk here
 instead of people. `ALIVE` in `scene.py` says how far off each one is, and
 `app/globals.css` has the same numbers.
 
+Walls are `weathered()` in `kit.py`: two scans, and then forty years of rain. Water
+runs down from every joint, the foot of the wall is damp, plaster lets go in patches.
+
 The scanned surfaces and objects are from [Poly Haven](https://polyhaven.com),
-CC0. The rest is modelled here.
+CC0. The cats need `scikit-image` in the Python that Blender runs. The rest is modelled here.

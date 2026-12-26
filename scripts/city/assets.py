@@ -14,9 +14,9 @@ from concurrent.futures import ThreadPoolExecutor
 WORK = sys.argv[1]
 MODELS = {
     "exterior_aircon_unit": "2k", "potted_plant_01": "1k", "potted_plant_02": "1k", "modern_arm_chair_01": "1k", "utility_box_02": "1k",
-    "metal_trash_can": "1k", "trashbag": "1k", "security_camera_01": "1k", "modular_street_seating": "1k",
+    "metal_trash_can": "1k", "trashbag": "1k", "security_camera_01": "1k", "modular_street_seating": "1k", "industrial_wall_lamp": "1k", "power_box_01": "1k",
 }
-SURFACES = ["concrete_slab_wall", "dirty_concrete", "concrete_floor_worn_001", "worn_asphalt", "oak_veneer_01"]
+SURFACES = ["concrete_slab_wall", "dirty_concrete", "concrete_floor_worn_001", "worn_asphalt", "oak_veneer_01", "concrete_wall_008", "worn_plaster_wall", "brick_wall_10"]
 AGENT = {"User-Agent": "scene-bake/1.0"}
 
 

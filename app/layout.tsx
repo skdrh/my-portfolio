@@ -29,7 +29,7 @@ export const viewport: Viewport = {
  * Runs before first paint so the page never flashes the wrong lights. On the home
  * page it also asks for the street under that sky, before the styles know about it.
  */
-const LIGHTS = `(function(){var v;try{v=localStorage.getItem("lights")}catch(e){}if(v!=="on"&&v!=="off")v=matchMedia("(prefers-color-scheme: dark)").matches?"off":"on";document.documentElement.dataset.lights=v;if(location.pathname==="/"){var m=function(q){return matchMedia(q).matches},f=m("(min-aspect-ratio: 11/10)")?"desk":"phone",s=f==="desk"&&m("(max-width: 100rem) and (max-resolution: 1.1dppx)")?"-small":"";(v==="on"?["day"]:["city","dark"]).forEach(function(n){var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="/city/"+f+"-"+n+s+".avif";document.head.appendChild(l)})}})()`;
+const LIGHTS = `(function(){var v;try{v=localStorage.getItem("lights")}catch(e){}if(v!=="on"&&v!=="off")v=matchMedia("(prefers-color-scheme: dark)").matches?"off":"on";document.documentElement.dataset.lights=v;if(location.pathname==="/"){var m=function(q){return matchMedia(q).matches},f=m("(min-aspect-ratio: 11/10)")?"desk":"phone",s=m(f==="desk"?"(max-width: 100rem) and (max-resolution: 1.1dppx)":"(max-width: 27rem) and (max-resolution: 2dppx)")?"-small":"";(v==="on"?["day"]:["city","dark"]).forEach(function(n){var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="/city/"+f+"-"+n+s+".avif";document.head.appendChild(l)})}})()`;
 
 export default function RootLayout({children}: LayoutProps<"/">) {
     return (

@@ -334,6 +334,14 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .city .light-city { background-image: url("/city/phone-city.avif"); }
 .city .light-rose { background-image: url("/city/phone-rose.avif"); }
 .city .light-blue { background-image: url("/city/phone-blue.avif"); }
+/* Cheap phones have few pixels and little memory: less than half of both. */
+@media (max-aspect-ratio: 11/10) and (max-width: 27rem) and (max-resolution: 2dppx) {
+    .city .street-day { background-image: url("/city/phone-day-small.avif"); }
+    .city .light-dark { background-image: url("/city/phone-dark-small.avif"); }
+    .city .light-city { background-image: url("/city/phone-city-small.avif"); }
+    .city .light-rose { background-image: url("/city/phone-rose-small.avif"); }
+    .city .light-blue { background-image: url("/city/phone-blue-small.avif"); }
+}
 .street-night { isolation: isolate; }
 .street-night i:not(.light-dark) { mix-blend-mode: plus-lighter; }
 /* Only the sky you see is downloaded, until the page is quiet. */
@@ -385,7 +393,7 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 .city .bench { --far: 4.75; --at: 3.24; transform: translateX(calc(var(--fit) * 0.8)); }
 .city-ready .gait { background-image: var(--day); }
 [data-lights="off"] .city-ready .gait { background-image: var(--night); }
-.city:not(.city-ready) .creature, .city-calm .creature { display: none; }
+.city:not(.city-ready) .creature, .city-calm :is(.rover, .drone, .robot, .live), .city-still .creature { display: none; }
 
 /* The words stand on the road, which is dark under either sky. */
 .words { --ink: #f4f7fb; --ground: #10181f; position: relative; z-index: 5; color: var(--ink); }
@@ -459,41 +467,31 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 
 /*
  * The photo: a black and white poster (scripts/city/photo.mjs) pasted on the
- * wall. It can be peeled off, and sticks wherever it is put.
+ * wall. It tears: see components/poster.tsx.
  */
-.sticker { position: absolute; left: 68.4%; top: 44.2%; width: 25%; pointer-events: auto; touch-action: none; cursor: grab; }
-.print {
-    position: relative;
-    display: block;
-    aspect-ratio: 1000 / 1300;
-    container-type: inline-size;
-    pointer-events: none;
-    rotate: 1.2deg;
-    /* Paper on a wall: hardly any shadow, until it is lifted. */
-    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
-    transition: scale 0.2s, rotate 0.2s, filter 0.2s;
-    animation: slap 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s backwards;
-}
-.print img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 1.4s; }
+.poster { position: absolute; left: 66.6%; top: 43.9%; width: 28.4%; aspect-ratio: 1000 / 1300; pointer-events: auto; touch-action: none; cursor: grab; perspective: 60rem; }
+.poster.pulled { z-index: 15; }
+/* What the poster before this one left behind. Nobody sees it until this one tears. */
+.poster.near, .poster.touched { --old: url("/poster-old.webp"); }
+.poster::before { content: ""; position: absolute; inset: 0; rotate: 0.8deg; background: var(--old, none) 0 0 / 100% 100%; opacity: 0; filter: brightness(var(--dim)); transition: opacity 0.3s; }
+.poster.touched::before { opacity: 1; }
+.print { position: absolute; inset: 0; display: block; pointer-events: none; rotate: 0.8deg; animation: slap 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s backwards; }
+/* Paper on a wall: hardly any shadow. */
+.print :is(img, .paper) { position: absolute; filter: brightness(var(--dim)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.5)); }
+.print img { inset: 0; width: 100%; height: 100%; }
+/* 0.6 of the width more on every side, for the part that hangs over. */
+.paper { left: -60%; top: calc(-60% / 1.3); width: 220%; height: calc(100% + 120% / 1.3); }
+.touched .print img { visibility: hidden; }
 /* It has no lamp of its own, so at night it is as dark as the wall. */
-[data-lights="off"] .print img { filter: brightness(0.74); }
-/* Printed under the photo, in the same black. */
-.caption {
-    position: absolute;
-    inset: 73.5% 5.6% 3.5%;
-    display: grid;
-    place-content: center;
-    color: #16181b;
-    font: 600 14.2cqw / 1 var(--font-plate), sans-serif;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-}
-@keyframes slap { from { scale: 1.5; rotate: -12deg; opacity: 0; } }
-@media (hover: hover) {
-    .sticker:hover .print { rotate: 0.2deg; scale: 1.02; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.5)); }
-}
-.sticker.lifted { z-index: 15; }
-.sticker.lifted .print { rotate: -3deg; scale: 1.08; filter: drop-shadow(0 20px 15px rgb(0 0 0 / 0.5)); }
+.poster { --dim: 1; }
+[data-lights="off"] .poster { --dim: 0.74; }
+.scrap { position: absolute; z-index: 16; pointer-events: none; transform-style: preserve-3d; will-change: transform; }
+.scrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; filter: brightness(var(--dim)); }
+.scrap .back { transform: rotateY(180deg) scaleX(-1); }
+/* On the ground it lies flat, gets wet, and stops costing anything. */
+.scrap.down { will-change: auto; transition: transform 0.28s ease-out; }
+.scrap.down canvas { filter: brightness(calc(var(--dim) * 0.75)); }
+@keyframes slap { from { scale: 1.4; rotate: -7deg; opacity: 0; } }
 
 .settling { transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1); }
 
@@ -533,7 +531,7 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
     .lit { --sheet: url("/city/desk-letters-lit.avif"); }
     .eye { left: 25.439%; top: 20.029%; width: 3.492%; height: 5.863%; }
     .hi { left: 25.024%; top: 49.924%; width: 13.877%; height: 6.28%; }
-    .sticker { left: 84.6%; top: 22%; width: 13.6%; }
+    .poster { left: 84.4%; top: 16.5%; width: 13.9%; }
 }
 
 @keyframes dusk { 35%, 55% { opacity: 1; } }

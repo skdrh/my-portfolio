@@ -34,8 +34,8 @@ const report = await Promise.all(
     PICTURES.filter(([name]) => existsSync(join(work, `${name}.png`))).map(async ([name, width, quality]) => {
         const pack = async (wide, to) => (await sharp(join(work, `${name}.png`)).resize({width: wide, withoutEnlargement: true}).avif({quality, effort: 6, chromaSubsampling: "4:4:4"}).toFile(join(out, `${to}.avif`))).size;
         const size = await pack(width, name);
-        // Small laptops get a small one: a third of the pixels to fetch and unpack.
-        if (name.startsWith("desk") && !name.includes("live")) await pack(Math.round(width * 0.625), `${name}-small`);
+        // Small laptops and cheap phones get a small one: less than half of the pixels to fetch and unpack.
+        if (!name.includes("live")) await pack(Math.round(width * (name.startsWith("desk") ? 0.625 : 0.667)), `${name}-small`);
         return kb(name, size);
     }),
 );

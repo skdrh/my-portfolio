@@ -8,7 +8,8 @@ in it that have a colour are in a light group of their own, `neon`, so that
 grade.py leaves them alone.
 """
 from kit import *  # noqa: F403
-from creatures import cat, robot
+from cats import cat
+from creatures import robot
 
 LEFT, RIGHT = -6.6, 5.4
 FRONT, BACK = 34.4, 52.0  # The glass, and the wall at the far end.
@@ -184,7 +185,7 @@ def hall():
     plant(b - 2.2, FRONT + 0.8, 4.3, "potted_plant_02", 1.2)
     station(a + 1.9, FRONT + 1.6, 4.3, luck, 1.7, 1.0)
     # The desk where you say who you are. Then some who do not sit, and the one who really runs the place.
-    cat((a + 2.1, FRONT + 2.3, z + 1.14), -1.2, "sit", 0.3, 1)
+    cat((a + 2.1, FRONT + 2.3, z + 1.14), -1.2, "sit", 0.3, "white", HAIRS=25000)
     box(oak, a + 0.7, a + 2.6, FRONT + 2.0, FRONT + 2.1, z, z + 1.1)
     box(white, a + 0.65, a + 2.65, FRONT + 1.95, FRONT + 2.7, z + 1.1, z + 1.14)
     for x, y, h, turn, pose, seed in (
@@ -350,7 +351,7 @@ def street():
     for x, y, turn in ((LEFT + 0.75, 20.6, math.pi / 2), (RIGHT - 0.6, 26.8, -math.pi / 2)):
         prop("utility_box_02", (x, y, 0.15), turn)
         if y < 24:
-            cat((x + 0.05, y - 0.1, 0.15 + 1.12), -0.9, "sit", 0.6, 2)
+            cat((x + 0.05, y - 0.1, 0.15 + 1.12), -0.9, "sit", 0.6, "black", HAIRS=25000)
     prop("metal_trash_can", (LEFT + 0.75, 15.1, 0.15), 0.6, part=("metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
     prop("trashbag", (LEFT + 0.72, 15.75, 0.15), 1.0)
     prop("trashbag", (LEFT + 1.2, 15.55, 0.15), 2.7, 0.9)
