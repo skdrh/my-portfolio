@@ -388,6 +388,8 @@ header, .btn, .to-top, .faq summary, [role="switch"] { -webkit-user-select: none
 
 /* The cat: components/cat.tsx puts it where it is, and draws it. */
 .city .cat { position: absolute; }
+/* Not in the page until it has its place, or its arrival counts as the page jumping. */
+.cat:not([style]) { display: none; }
 
 /* Steam: three puffs that rise, spread and thin out, one after the other. `--x` and `--y` are where it comes from. */
 .city .steam { --x: 27.9%; --y: 60.7%; --puff: 5.4%; inset: auto; left: calc(var(--x) - var(--puff) / 2); top: var(--y); width: var(--puff); aspect-ratio: 1; opacity: 0.3; }
