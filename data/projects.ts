@@ -11,6 +11,12 @@ export type Shot = {
     w: number;
     h: number;
     alt: string;
+    /**
+     * Kept in the list but not shown, because people were copying the app from
+     * its pictures. Its files live in /hidden-pictures, where they have no
+     * address. To show it again, move them back to /public/work and unwrap it.
+     */
+    hidden?: boolean;
 };
 
 export type Block =
@@ -44,7 +50,13 @@ const desk = (src: string, alt: string, w = 1920, h = 1020): Block => ({
 });
 const phone = (src: string, alt: string): Shot => ({src, ext: "jpg", w: 1080, h: 2400, alt});
 
-export const PROJECTS: Project[] = [
+const hide = (shot: Shot): Shot => ({...shot, hidden: true});
+const hideDesk = (...args: Parameters<typeof desk>): Block => {
+    const block = desk(...args);
+    return block.kind === "shot" ? {...block, shot: hide(block.shot)} : block;
+};
+
+const ALL_PROJECTS: Project[] = [
     {
         slug: "bizstock",
         colour: "#f5b52e",
@@ -101,9 +113,9 @@ export const PROJECTS: Project[] = [
                     phone("/work/bizstock/phone-dashboard", "The Bizstock dashboard on a phone, with revenue, sales and money owed"),
                     phone("/work/bizstock/phone-assistant", "The Bizstock assistant on a phone, answering a question about best sellers"),
                     phone("/work/bizstock/phone-till", "Billing on the Bizstock Android app, a six-line cart ready for cash, card or e-wallet"),
-                    phone("/work/bizstock/phone-stock", "Stock levels in the Bizstock Android app, with low stock flagged"),
-                    phone("/work/bizstock/phone-ledger", "One customer’s ledger in the Bizstock Android app, with the outstanding balance"),
-                    phone("/work/bizstock/phone-invoice", "A sale invoice in the Bizstock Android app, ready to print or share"),
+                    hide(phone("/work/bizstock/phone-stock", "Stock levels in the Bizstock Android app, with low stock flagged")),
+                    hide(phone("/work/bizstock/phone-ledger", "One customer’s ledger in the Bizstock Android app, with the outstanding balance")),
+                    hide(phone("/work/bizstock/phone-invoice", "A sale invoice in the Bizstock Android app, ready to print or share")),
                 ],
             },
             {
@@ -114,9 +126,9 @@ export const PROJECTS: Project[] = [
                     "It runs on Windows and Android from the same code, in English, Urdu, Roman Urdu and Arabic.",
                 ],
             },
-            desk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance", 2560, 1360),
-            desk("/work/bizstock/stock", "Stock levels in Bizstock, with batches, minimum levels and an item close to expiry", 2560, 1360),
-            desk("/work/bizstock/invoices", "Sales invoices in Bizstock, each marked paid, part paid or unpaid", 2560, 1360),
+            hideDesk("/work/bizstock/ledger", "A customer ledger in Bizstock, every invoice and payment with a running balance", 2560, 1360),
+            hideDesk("/work/bizstock/stock", "Stock levels in Bizstock, with batches, minimum levels and an item close to expiry", 2560, 1360),
+            hideDesk("/work/bizstock/invoices", "Sales invoices in Bizstock, each marked paid, part paid or unpaid", 2560, 1360),
         ],
     },
     {
@@ -250,6 +262,14 @@ export const PROJECTS: Project[] = [
         ],
     },
 ];
+
+/** What the site uses: every project, without its hidden pictures. */
+export const PROJECTS: Project[] = ALL_PROJECTS.map((project) => ({
+    ...project,
+    blocks: project.blocks
+        .filter((block) => block.kind !== "shot" || !block.shot.hidden)
+        .map((block) => (block.kind === "phones" ? {...block, shots: block.shots.filter((shot) => !shot.hidden)} : block)),
+}));
 
 /**
  * Names the page change that opens (or closes) this project. Only the band
